@@ -81,8 +81,9 @@ builder.Services.AddCors(options => options.AddPolicy("web", policy => policy
 
 var app = builder.Build();
 
-app.UseMiddleware<ManejoErroresMiddleware>();
+// El log de peticiones va primero para registrar el código final (400, 401, 409...) que deja el middleware de errores.
 app.UseSerilogRequestLogging();
+app.UseMiddleware<ManejoErroresMiddleware>();
 
 app.UseSwagger();
 app.UseSwaggerUI();

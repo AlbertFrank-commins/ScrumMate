@@ -1,7 +1,6 @@
-using FluentValidation;
 using MediatR;
+using ScrumMate.Application.Common.Exceptions;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Auth;
 
@@ -19,9 +18,11 @@ public sealed class ObtenerUsuarioActualHandler : IRequestHandler<ObtenerUsuario
         _usuarios = usuarios;
     }
 
-    public Task<UsuarioDto> Handle(ObtenerUsuarioActualQuery request, CancellationToken cancellationToken)
+    public async Task<UsuarioDto> Handle(ObtenerUsuarioActualQuery request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): Leer IUsuarioActual.Id y mapear a UsuarioDto.
-        throw new NotImplementedException("ObtenerUsuarioActualQuery");
+        var usuario = await _usuarios.ObtenerPorIdAsync(_usuarioActual.Id, cancellationToken)
+            ?? throw new NoEncontradoException("Usuario", _usuarioActual.Id);
+
+        return usuario.ADto();
     }
 }

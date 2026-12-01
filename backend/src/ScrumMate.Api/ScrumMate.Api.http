@@ -3,14 +3,20 @@
 ### Salud
 GET http://localhost:5080/health
 
-### Registro
+### 1. Registro
 POST {{api}}/auth/registro
 Content-Type: application/json
 
-{ "nombre": "Albert", "email": "albert@scrummate.dev", "password": "Cambiar123!" }
+{ "nombre": "Albert", "email": "albert@scrummate.dev", "password": "Secreta123" }
 
-### Login
+### 2. Login (copia el "token" de la respuesta en @token)
+# @name login
 POST {{api}}/auth/login
 Content-Type: application/json
 
-{ "email": "albert@scrummate.dev", "password": "Cambiar123!" }
+{ "email": "albert@scrummate.dev", "password": "Secreta123" }
+
+### 3. Usuario actual (usa el token del login anterior)
+@token = {{login.response.body.token}}
+GET {{api}}/auth/yo
+Authorization: Bearer {{token}}

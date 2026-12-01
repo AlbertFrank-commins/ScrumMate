@@ -1,19 +1,20 @@
 using FluentValidation;
 using MediatR;
+using ScrumMate.Application.Common.Exceptions;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
+using ScrumMate.Domain.Entities;
 
 namespace ScrumMate.Application.Features.Auth;
 
 /// <summary>Inicia sesión y devuelve el JWT. Público.</summary>
 public sealed record IniciarSesionCommand(string Email, string Password) : IRequest<SesionDto>;
 
-/// <summary>Validaciones de entrada (formato, longitudes, requeridos). Las reglas de negocio van en el dominio.</summary>
 public sealed class IniciarSesionValidator : AbstractValidator<IniciarSesionCommand>
 {
     public IniciarSesionValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.Email).NotEmpty().WithMessage("El correo es obligatorio.");
+        RuleFor(x => x.Password).NotEmpty().WithMessage("La contraseña es obligatoria.");
     }
 }
 
@@ -30,9 +31,25 @@ public sealed class IniciarSesionHandler : IRequestHandler<IniciarSesionCommand,
         _jwt = jwt;
     }
 
-    public Task<SesionDto> Handle(IniciarSesionCommand request, CancellationToken cancellationToken)
+    public async Task<SesionDto> Handle(IniciarSesionCommand request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): Buscar por email, verificar hash, generar token con IJwtService. Credenciales inválidas → ProhibidoException.
-        throw new NotImplementedException("IniciarSesionCommand");
+        Usuario? usuario;
+        try
+        {
+            usuario = await _usuarios.ObtenerPorEmailAsync(Usuario.NormalizarEmail(request.Email), cancellationToken);
+        }
+        catch (ArgumentException)
+        {
+            throw new CredencialesInvalidasException();
+        }
+
+        // Mismo error si no existe o si la contraseña falla: no revelamos qué correos están registrados.
+        if (usuario is null || !_hasher.Verificar(request.Password, usuario.PasswordHash))
+        {
+            throw new CredencialesInvalidasException();
+        }
+
+        var token = _jwt.GenerarToken(usuario);
+        return new SesionDto(token.Valor, token.ExpiraEn, usuario.ADto());
     }
 }
