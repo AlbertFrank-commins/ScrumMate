@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using ScrumMate.Api.Middleware;
@@ -8,6 +9,7 @@ using ScrumMate.Application;
 using ScrumMate.Application.Common.Interfaces;
 using ScrumMate.Infrastructure;
 using ScrumMate.Infrastructure.Auth;
+using ScrumMate.Infrastructure.Persistence;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -93,7 +95,22 @@ app.MapControllers();
 app.MapHealthChecks("/health");
 app.MapHealthChecks("/health/ready");
 
-// TODO (Albert): aplicar migraciones al arrancar en desarrollo (commit 2).
+if (app.Environment.IsDevelopment())
+{
+    // En desarrollo se aplican las migraciones pendientes al arrancar.
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    try
+    {
+        await db.Database.MigrateAsync();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "No se pudieron aplicar las migraciones. ¿Está corriendo PostgreSQL? (docker compose up -d db)");
+    }
+
+    // TODO (Albert): ejecutar DbSeeder.SembrarAsync() cuando esté implementado.
+}
 
 app.Run();
 

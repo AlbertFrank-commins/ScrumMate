@@ -11,7 +11,10 @@ public sealed class HistorialEstadoConfiguration : IEntityTypeConfiguration<Hist
         builder.ToTable("historial_estados");
         builder.HasKey(x => x.Id);
 
-        // TODO (Albert): columnas en snake_case, longitudes, índices y relaciones.
-        // FK historia_id; índice (historia_id, fecha).
+        builder.Property(x => x.EstadoAnterior).HasConversion<short>();
+        builder.Property(x => x.EstadoNuevo).HasConversion<short>();
+
+        builder.HasOne<Usuario>().WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(x => new { x.HistoriaId, x.Fecha });
     }
 }

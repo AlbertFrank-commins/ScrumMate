@@ -11,7 +11,8 @@ public sealed class CriterioAceptacionConfiguration : IEntityTypeConfiguration<C
         builder.ToTable("criterios_aceptacion");
         builder.HasKey(x => x.Id);
 
-        // TODO (Albert): columnas en snake_case, longitudes, índices y relaciones.
-        // FK historia_id ON DELETE CASCADE.
+        builder.Property(x => x.Dado).IsRequired();
+        builder.Property(x => x.Cuando).IsRequired();
+        builder.Property(x => x.Entonces).IsRequired();
     }
 }

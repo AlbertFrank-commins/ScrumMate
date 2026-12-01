@@ -11,7 +11,7 @@ public sealed class EpicaConfiguration : IEntityTypeConfiguration<Epica>
         builder.ToTable("epicas");
         builder.HasKey(x => x.Id);
 
-        // TODO (Albert): columnas en snake_case, longitudes, índices y relaciones.
-        // titulo varchar(150), color varchar(7); FK proyecto_id.
+        builder.Property(x => x.Titulo).HasMaxLength(150).IsRequired();
+        builder.Property(x => x.Color).HasMaxLength(7).IsRequired();
     }
 }
