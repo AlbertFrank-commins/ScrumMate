@@ -1,7 +1,6 @@
-using FluentValidation;
 using MediatR;
+using ScrumMate.Application.Common.Exceptions;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Proyectos;
 
@@ -19,9 +18,13 @@ public sealed class ObtenerProyectoHandler : IRequestHandler<ObtenerProyectoQuer
         _autorizacion = autorizacion;
     }
 
-    public Task<ProyectoDetalleDto> Handle(ObtenerProyectoQuery request, CancellationToken cancellationToken)
+    public async Task<ProyectoDetalleDto> Handle(ObtenerProyectoQuery request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): ExigirMiembroAsync y ObtenerConMiembrosAsync.
-        throw new NotImplementedException("ObtenerProyectoQuery");
+        await _autorizacion.ExigirMiembroAsync(request.ProyectoId, cancellationToken);
+
+        var proyecto = await _proyectos.ObtenerConMiembrosAsync(request.ProyectoId, cancellationToken)
+            ?? throw new NoEncontradoException("Proyecto", request.ProyectoId);
+
+        return proyecto.ADetalle();
     }
 }

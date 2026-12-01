@@ -11,6 +11,7 @@ namespace ScrumMate.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/v1/proyectos")]
+[Produces("application/json")]
 public sealed class ProyectosController : ControllerBase
 {
     private readonly ISender _mediator;
@@ -20,44 +21,57 @@ public sealed class ProyectosController : ControllerBase
         _mediator = mediator;
     }
 
-    /// <summary>ListarMisProyectosQuery.</summary>
-    [HttpGet]
-    public Task<IActionResult> Listar(CancellationToken ct)
+    /// <summary>Proyectos donde el usuario es miembro, con su rol en cada uno.</summary>
+    [HttpGet("")]
+    [ProducesResponseType<IReadOnlyList<ProyectoResumenDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Listar(CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(Listar));
+        return Ok(await _mediator.Send(new ListarMisProyectosQuery(), ct));
     }
 
-    /// <summary>CrearProyectoCommand → 201.</summary>
-    [HttpPost]
-    public Task<IActionResult> Crear([FromBody] CrearProyectoCommand comando, CancellationToken ct)
+    /// <summary>Crea un proyecto. El creador queda como Product Owner.</summary>
+    /// <response code="201">Proyecto creado; devuelve su id.</response>
+    [HttpPost("")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Crear([FromBody] CrearProyectoCommand comando, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(Crear));
+        var id = await _mediator.Send(comando, ct);
+        return CreatedAtAction(nameof(Obtener), new { id }, new { id });
     }
 
-    /// <summary>ObtenerProyectoQuery. Rol: miembro.</summary>
+    /// <summary>Detalle del proyecto con sus miembros. Rol: miembro.</summary>
+    /// <response code="403">No eres miembro del proyecto.</response>
+    /// <response code="404">El proyecto no existe.</response>
     [HttpGet("{id:guid}")]
-    public Task<IActionResult> Obtener(Guid id, CancellationToken ct)
+    [ProducesResponseType<ProyectoDetalleDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Obtener(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(Obtener));
+        return Ok(await _mediator.Send(new ObtenerProyectoQuery(id), ct));
     }
 
-    /// <summary>ActualizarProyectoCommand (comando with { ProyectoId = id }). Rol: PO.</summary>
+    /// <summary>Cambia nombre y descripción. Rol: Product Owner.</summary>
+    /// <response code="204">Actualizado.</response>
     [HttpPut("{id:guid}")]
-    public Task<IActionResult> Actualizar(Guid id, [FromBody] ActualizarProyectoCommand comando, CancellationToken ct)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> Actualizar(Guid id, [FromBody] ActualizarProyectoCommand comando, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(Actualizar));
+        await _mediator.Send(comando with { ProyectoId = id }, ct);
+        return NoContent();
     }
 
-    /// <summary>EliminarProyectoCommand. Rol: PO.</summary>
+    /// <summary>Elimina el proyecto con todo su contenido. Rol: Product Owner.</summary>
+    /// <response code="204">Eliminado.</response>
     [HttpDelete("{id:guid}")]
-    public Task<IActionResult> Eliminar(Guid id, CancellationToken ct)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> Eliminar(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(Eliminar));
+        await _mediator.Send(new EliminarProyectoCommand(id), ct);
+        return NoContent();
     }
 
     /// <summary>AgregarMiembroCommand. Rol: PO.</summary>

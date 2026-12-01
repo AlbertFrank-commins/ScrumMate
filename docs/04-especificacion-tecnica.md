@@ -24,6 +24,24 @@
 - Los errores siguen el formato ProblemDetails; en un 400 el objeto `errors` trae los mensajes por campo (`nombre`, `email`, `password`).
 - Un endpoint que todavía no está implementado responde 501.
 
+### Proyectos (implementado)
+
+| Método | Ruta | Rol | Cuerpo | Respuestas |
+| --- | --- | --- | --- | --- |
+| GET | `/api/v1/proyectos` | Autenticado | — | 200 lista de `ProyectoResumenDto` |
+| POST | `/api/v1/proyectos` | Autenticado | `{ nombre, descripcion? }` | 201 `{ id }` · 400 |
+| GET | `/api/v1/proyectos/{id}` | Miembro | — | 200 `ProyectoDetalleDto` · 403 · 404 |
+| PUT | `/api/v1/proyectos/{id}` | Product Owner | `{ nombre, descripcion? }` | 204 · 400 · 403 · 404 |
+| DELETE | `/api/v1/proyectos/{id}` | Product Owner | — | 204 · 403 · 404 |
+
+- `ProyectoResumenDto` = `{ id, nombre, descripcion, miRol, cantidadMiembros }`.
+- `ProyectoDetalleDto` = `{ id, nombre, descripcion, miembros: [{ usuarioId, nombre, email, rol }] }`, con los miembros ordenados por rol.
+- Quien crea el proyecto queda como Product Owner.
+- Nombre de 1 a 120 caracteres; descripción opcional de hasta 1000.
+- Permisos: un proyecto que no existe responde 404; si el usuario no es miembro o no tiene el rol requerido, 403.
+- Eliminar un proyecto borra en cascada sus miembros, épicas, sprints, historias y sugerencias de IA.
+- Los enums viajan como texto en toda la API: `"ProductOwner"`, `"ScrumMaster"`, `"Desarrollador"`.
+
 > TODO (Albert): resto de endpoints a medida que se implementen.
 
 ## Flujo de la IA
