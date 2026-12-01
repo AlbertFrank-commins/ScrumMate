@@ -1,9 +1,13 @@
+using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using ScrumMate.Api.Middleware;
 using ScrumMate.Api.Services;
 using ScrumMate.Application;
 using ScrumMate.Application.Common.Interfaces;
 using ScrumMate.Infrastructure;
+using ScrumMate.Infrastructure.Auth;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,14 +24,48 @@ builder.Services.AddScoped<IUsuarioActual, UsuarioActual>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-builder.Services.AddProblemDetails();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "ScrumMate API", Version = "v1" });
 
+    // Botón "Authorize" en Swagger: pegar solo el token, sin la palabra Bearer.
+    var esquema = new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" },
+    };
+    options.AddSecurityDefinition("Bearer", esquema);
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement { [esquema] = Array.Empty<string>() });
+
+    var xml = Path.Combine(AppContext.BaseDirectory, $"{typeof(Program).Assembly.GetName().Name}.xml");
+    if (File.Exists(xml))
+    {
+        options.IncludeXmlComments(xml);
+    }
+});
+
+var jwt = builder.Configuration.GetSection(JwtOptions.Seccion).Get<JwtOptions>() ?? new JwtOptions();
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        // TODO (Albert): options.TokenValidationParameters con Jwt:Secret, Jwt:Issuer y Jwt:Audience.
+        options.MapInboundClaims = false; // conserva "sub", "email" y "name" tal como vienen en el token
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Secret)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1),
+            NameClaimType = "name",
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -55,7 +93,7 @@ app.MapControllers();
 app.MapHealthChecks("/health");
 app.MapHealthChecks("/health/ready");
 
-// TODO (Albert): en Development, aplicar migraciones y ejecutar DbSeeder.SembrarAsync().
+// TODO (Albert): aplicar migraciones al arrancar en desarrollo (commit 2).
 
 app.Run();
 
