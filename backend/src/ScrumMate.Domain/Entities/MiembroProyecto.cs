@@ -26,7 +26,6 @@ public class MiembroProyecto
 
     public void CambiarRol(RolProyecto rol)
     {
-        // TODO (Albert): commit 5.
-        throw new NotImplementedException("MiembroProyecto.CambiarRol");
+        Rol = rol;
     }
 }

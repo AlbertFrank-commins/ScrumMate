@@ -44,3 +44,17 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "nombre": "ScrumMate v2", "descripcion": "Gestor ágil con IA local" }
+
+### 8. Agregar miembro por correo (solo Product Owner; la persona debe tener cuenta)
+POST {{api}}/proyectos/{{proyectoId}}/miembros
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "email": "eliana@scrummate.dev", "rol": "Desarrollador" }
+
+### 9. Cambiar rol de un miembro (reemplaza el id del usuario)
+PUT {{api}}/proyectos/{{proyectoId}}/miembros/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "rol": "ScrumMaster" }

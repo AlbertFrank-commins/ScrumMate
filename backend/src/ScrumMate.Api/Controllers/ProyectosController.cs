@@ -74,28 +74,45 @@ public sealed class ProyectosController : ControllerBase
         return NoContent();
     }
 
-    /// <summary>AgregarMiembroCommand. Rol: PO.</summary>
+    /// <summary>Agrega un miembro por correo (debe tener cuenta en ScrumMate). Rol: Product Owner.</summary>
+    /// <response code="201">Miembro agregado.</response>
+    /// <response code="404">No existe un usuario con ese correo.</response>
+    /// <response code="409">El usuario ya es miembro.</response>
     [HttpPost("{id:guid}/miembros")]
-    public Task<IActionResult> AgregarMiembro(Guid id, [FromBody] AgregarMiembroCommand comando, CancellationToken ct)
+    [ProducesResponseType<MiembroDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> AgregarMiembro(Guid id, [FromBody] AgregarMiembroCommand comando, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(AgregarMiembro));
+        var miembro = await _mediator.Send(comando with { ProyectoId = id }, ct);
+        return CreatedAtAction(nameof(Obtener), new { id }, miembro);
     }
 
-    /// <summary>CambiarRolMiembroCommand. Rol: PO.</summary>
+    /// <summary>Cambia el rol de un miembro. Rol: Product Owner.</summary>
+    /// <response code="204">Rol cambiado.</response>
+    /// <response code="409">RN-09: el proyecto se quedaría sin Product Owner.</response>
     [HttpPut("{id:guid}/miembros/{usuarioId:guid}")]
-    public Task<IActionResult> CambiarRolMiembro(Guid id, Guid usuarioId, [FromBody] CambiarRolMiembroCommand comando, CancellationToken ct)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> CambiarRolMiembro(Guid id, Guid usuarioId, [FromBody] CambiarRolMiembroCommand comando, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(CambiarRolMiembro));
+        await _mediator.Send(comando with { ProyectoId = id, UsuarioId = usuarioId }, ct);
+        return NoContent();
     }
 
-    /// <summary>QuitarMiembroCommand. Rol: PO.</summary>
+    /// <summary>Quita un miembro. Rol: Product Owner, o el propio miembro para salir del proyecto.</summary>
+    /// <response code="204">Miembro quitado.</response>
+    /// <response code="409">RN-09: el proyecto se quedaría sin Product Owner.</response>
     [HttpDelete("{id:guid}/miembros/{usuarioId:guid}")]
-    public Task<IActionResult> QuitarMiembro(Guid id, Guid usuarioId, CancellationToken ct)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> QuitarMiembro(Guid id, Guid usuarioId, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(QuitarMiembro));
+        await _mediator.Send(new QuitarMiembroCommand(id, usuarioId), ct);
+        return NoContent();
     }
 
     /// <summary>ListarEpicasQuery. Rol: miembro.</summary>

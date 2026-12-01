@@ -33,12 +33,17 @@
 | GET | `/api/v1/proyectos/{id}` | Miembro | — | 200 `ProyectoDetalleDto` · 403 · 404 |
 | PUT | `/api/v1/proyectos/{id}` | Product Owner | `{ nombre, descripcion? }` | 204 · 400 · 403 · 404 |
 | DELETE | `/api/v1/proyectos/{id}` | Product Owner | — | 204 · 403 · 404 |
+| POST | `/api/v1/proyectos/{id}/miembros` | Product Owner | `{ email, rol }` | 201 `MiembroDto` · 400 · 403 · 404 correo sin cuenta · 409 ya es miembro |
+| PUT | `/api/v1/proyectos/{id}/miembros/{usuarioId}` | Product Owner | `{ rol }` | 204 · 403 · 409 RN-09 |
+| DELETE | `/api/v1/proyectos/{id}/miembros/{usuarioId}` | Product Owner, o el propio miembro para salir | — | 204 · 403 · 409 RN-09 |
 
 - `ProyectoResumenDto` = `{ id, nombre, descripcion, miRol, cantidadMiembros }`.
 - `ProyectoDetalleDto` = `{ id, nombre, descripcion, miembros: [{ usuarioId, nombre, email, rol }] }`, con los miembros ordenados por rol.
 - Quien crea el proyecto queda como Product Owner.
 - Nombre de 1 a 120 caracteres; descripción opcional de hasta 1000.
 - Permisos: un proyecto que no existe responde 404; si el usuario no es miembro o no tiene el rol requerido, 403.
+- Para agregar a alguien, esa persona debe tener cuenta en ScrumMate; se busca por correo, sin importar mayúsculas.
+- RN-09: no se puede quitar ni cambiar de rol al único Product Owner (409). Primero hay que nombrar a otro.
 - Eliminar un proyecto borra en cascada sus miembros, épicas, sprints, historias y sugerencias de IA.
 - Los enums viajan como texto en toda la API: `"ProductOwner"`, `"ScrumMaster"`, `"Desarrollador"`.
 

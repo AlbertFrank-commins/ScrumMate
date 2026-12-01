@@ -72,8 +72,81 @@ public class ProyectoTests
         Proyecto.Crear("ScrumMate", null, Albert).ObtenerRol(Guid.NewGuid()).Should().BeNull();
     }
 
-    [Fact(Skip = "Pendiente: RN-09 (commit 5)")]
+    [Fact]
     public void QuitarMiembro_UnicoProductOwner_LanzaRN09()
     {
+        var proyecto = Proyecto.Crear("ScrumMate", null, Albert);
+
+        var accion = () => proyecto.QuitarMiembro(Albert);
+
+        accion.Should().Throw<ReglaNegocioException>().Which.Codigo.Should().Be(ReglasNegocio.AlMenosUnPo);
+    }
+
+    [Fact]
+    public void QuitarMiembro_ConOtroProductOwner_LoQuita()
+    {
+        var proyecto = Proyecto.Crear("ScrumMate", null, Albert);
+        var eliana = Guid.NewGuid();
+        proyecto.AgregarMiembro(eliana, RolProyecto.ProductOwner);
+
+        proyecto.QuitarMiembro(Albert);
+
+        proyecto.ObtenerRol(Albert).Should().BeNull();
+        proyecto.Miembros.Should().ContainSingle();
+    }
+
+    [Fact]
+    public void QuitarMiembro_Desarrollador_LoQuita()
+    {
+        var proyecto = Proyecto.Crear("ScrumMate", null, Albert);
+        var ezequiel = Guid.NewGuid();
+        proyecto.AgregarMiembro(ezequiel, RolProyecto.Desarrollador);
+
+        proyecto.QuitarMiembro(ezequiel);
+
+        proyecto.ObtenerRol(ezequiel).Should().BeNull();
+    }
+
+    [Fact]
+    public void QuitarMiembro_NoMiembro_Lanza()
+    {
+        var proyecto = Proyecto.Crear("ScrumMate", null, Albert);
+
+        var accion = () => proyecto.QuitarMiembro(Guid.NewGuid());
+
+        accion.Should().Throw<ReglaNegocioException>();
+    }
+
+    [Fact]
+    public void CambiarRolMiembro_UnicoProductOwnerADesarrollador_LanzaRN09()
+    {
+        var proyecto = Proyecto.Crear("ScrumMate", null, Albert);
+
+        var accion = () => proyecto.CambiarRolMiembro(Albert, RolProyecto.Desarrollador);
+
+        accion.Should().Throw<ReglaNegocioException>().Which.Codigo.Should().Be(ReglasNegocio.AlMenosUnPo);
+        proyecto.ObtenerRol(Albert).Should().Be(RolProyecto.ProductOwner);
+    }
+
+    [Fact]
+    public void CambiarRolMiembro_DesarrolladorAScrumMaster_CambiaElRol()
+    {
+        var proyecto = Proyecto.Crear("ScrumMate", null, Albert);
+        var ezequiel = Guid.NewGuid();
+        proyecto.AgregarMiembro(ezequiel, RolProyecto.Desarrollador);
+
+        proyecto.CambiarRolMiembro(ezequiel, RolProyecto.ScrumMaster);
+
+        proyecto.ObtenerRol(ezequiel).Should().Be(RolProyecto.ScrumMaster);
+    }
+
+    [Fact]
+    public void CambiarRolMiembro_MismoRol_NoHaceNada()
+    {
+        var proyecto = Proyecto.Crear("ScrumMate", null, Albert);
+
+        var accion = () => proyecto.CambiarRolMiembro(Albert, RolProyecto.ProductOwner);
+
+        accion.Should().NotThrow();
     }
 }

@@ -72,21 +72,46 @@ public class Proyecto : EntidadBase
         return miembro;
     }
 
+    /// <summary>RN-09: no se puede dejar al proyecto sin Product Owner.</summary>
     public void CambiarRolMiembro(Guid usuarioId, RolProyecto rol)
     {
-        // TODO (Albert): commit 5. RN-09 si se le quita el rol al único Product Owner.
-        throw new NotImplementedException("Proyecto.CambiarRolMiembro");
+        var miembro = BuscarMiembro(usuarioId);
+        if (miembro.Rol == rol)
+        {
+            return;
+        }
+
+        if (miembro.Rol == RolProyecto.ProductOwner && EsUnicoProductOwner())
+        {
+            throw new ReglaNegocioException(ReglasNegocio.AlMenosUnPo,
+                "El proyecto debe tener al menos un Product Owner. Asigna otro Product Owner antes de cambiar este rol.");
+        }
+
+        miembro.CambiarRol(rol);
     }
 
+    /// <summary>RN-09: un proyecto siempre tiene al menos un Product Owner.</summary>
     public void QuitarMiembro(Guid usuarioId)
     {
-        // TODO (Albert): commit 5. RN-09 – un proyecto siempre tiene al menos un Product Owner.
-        throw new NotImplementedException("Proyecto.QuitarMiembro");
+        var miembro = BuscarMiembro(usuarioId);
+        if (miembro.Rol == RolProyecto.ProductOwner && EsUnicoProductOwner())
+        {
+            throw new ReglaNegocioException(ReglasNegocio.AlMenosUnPo,
+                "El proyecto debe tener al menos un Product Owner. Asigna otro Product Owner antes de quitar a este miembro.");
+        }
+
+        _miembros.Remove(miembro);
     }
 
     /// <summary>Rol del usuario en el proyecto, o null si no es miembro.</summary>
     public RolProyecto? ObtenerRol(Guid usuarioId) =>
         _miembros.FirstOrDefault(m => m.UsuarioId == usuarioId)?.Rol;
+
+    private MiembroProyecto BuscarMiembro(Guid usuarioId) =>
+        _miembros.FirstOrDefault(m => m.UsuarioId == usuarioId)
+        ?? throw new ReglaNegocioException("MIEMBRO-NO-EXISTE", "El usuario no es miembro del proyecto.");
+
+    private bool EsUnicoProductOwner() => _miembros.Count(m => m.Rol == RolProyecto.ProductOwner) == 1;
 
     /// <summary>Sprint con Estado Activo (RN-01: como máximo uno).</summary>
     public Sprint? SprintActivo() => _sprints.FirstOrDefault(s => s.Estado == EstadoSprint.Activo);
