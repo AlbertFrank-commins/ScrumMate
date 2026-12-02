@@ -164,20 +164,26 @@ public sealed class ProyectosController : ControllerBase
         return NoContent();
     }
 
-    /// <summary>ListarSprintsQuery. Rol: miembro.</summary>
+    /// <summary>Sprints del proyecto, del más antiguo al más reciente. Rol: miembro.</summary>
     [HttpGet("{id:guid}/sprints")]
-    public Task<IActionResult> ListarSprints(Guid id, CancellationToken ct)
+    [ProducesResponseType<IReadOnlyList<SprintDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ListarSprints(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(ListarSprints));
+        return Ok(await _mediator.Send(new ListarSprintsQuery(id), ct));
     }
 
-    /// <summary>CrearSprintCommand. Rol: SM (RN-03).</summary>
+    /// <summary>Crea un sprint planificado. Rol: Scrum Master (RN-03).</summary>
+    /// <response code="201">Sprint creado; devuelve su id.</response>
+    /// <response code="409">RN-08: fechas inválidas o duración fuera de 1 a 4 semanas.</response>
     [HttpPost("{id:guid}/sprints")]
-    public Task<IActionResult> CrearSprint(Guid id, [FromBody] CrearSprintCommand comando, CancellationToken ct)
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> CrearSprint(Guid id, [FromBody] CrearSprintCommand comando, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(CrearSprint));
+        var sprintId = await _mediator.Send(comando with { ProyectoId = id }, ct);
+        return Created($"/api/v1/sprints/{sprintId}", new { id = sprintId });
     }
 
     /// <summary>ObtenerVelocidadQuery. Rol: miembro.</summary>

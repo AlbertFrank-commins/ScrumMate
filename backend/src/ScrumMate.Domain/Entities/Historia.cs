@@ -106,16 +106,28 @@ public class Historia : EntidadBase
         return criterio;
     }
 
+    /// <summary>RN-05: una historia sin puntos no puede entrar a un sprint. Usar Sprint.AgregarHistoria.</summary>
     public void MoverASprint(Guid sprintId)
     {
-        // TODO (Albert): commit 7. RN-05 – no entra a un sprint sin puntos.
-        throw new NotImplementedException("Historia.MoverASprint");
+        if (sprintId == Guid.Empty)
+        {
+            throw new ArgumentException("El sprint es obligatorio.", nameof(sprintId));
+        }
+
+        if (Puntos is null)
+        {
+            throw new ReglaNegocioException(ReglasNegocio.HistoriaSinPuntosNoEntra,
+                "La historia no tiene puntos. Estímala antes de agregarla al sprint.");
+        }
+
+        SprintId = sprintId;
     }
 
+    /// <summary>Sale del sprint y vuelve al backlog como PorHacer.</summary>
     public void DevolverABacklog()
     {
-        // TODO (Albert): commit 7. SprintId = null y Estado = PorHacer.
-        throw new NotImplementedException("Historia.DevolverABacklog");
+        SprintId = null;
+        Estado = EstadoHistoria.PorHacer;
     }
 
     public void CambiarOrden(int ordenBacklog)

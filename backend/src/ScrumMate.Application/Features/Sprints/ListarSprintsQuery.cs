@@ -1,11 +1,9 @@
-using FluentValidation;
 using MediatR;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Sprints;
 
-/// <summary>Sprints del proyecto. Rol: miembro.</summary>
+/// <summary>Sprints del proyecto, del más antiguo al más reciente. Rol: miembro.</summary>
 public sealed record ListarSprintsQuery(Guid ProyectoId) : IRequest<IReadOnlyList<SprintDto>>;
 
 public sealed class ListarSprintsHandler : IRequestHandler<ListarSprintsQuery, IReadOnlyList<SprintDto>>
@@ -19,9 +17,11 @@ public sealed class ListarSprintsHandler : IRequestHandler<ListarSprintsQuery, I
         _autorizacion = autorizacion;
     }
 
-    public Task<IReadOnlyList<SprintDto>> Handle(ListarSprintsQuery request, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<SprintDto>> Handle(ListarSprintsQuery request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): ListarPorProyectoAsync y mapear.
-        throw new NotImplementedException("ListarSprintsQuery");
+        await _autorizacion.ExigirMiembroAsync(request.ProyectoId, cancellationToken);
+
+        var sprints = await _sprints.ListarPorProyectoAsync(request.ProyectoId, cancellationToken);
+        return sprints.Select(s => s.ADto()).ToList();
     }
 }
