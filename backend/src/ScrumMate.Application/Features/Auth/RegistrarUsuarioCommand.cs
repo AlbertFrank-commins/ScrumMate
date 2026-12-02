@@ -1,19 +1,33 @@
 using FluentValidation;
 using MediatR;
+using ScrumMate.Application.Common.Exceptions;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
+using ScrumMate.Domain.Entities;
 
 namespace ScrumMate.Application.Features.Auth;
 
 /// <summary>Registra un usuario nuevo. Público.</summary>
 public sealed record RegistrarUsuarioCommand(string Nombre, string Email, string Password) : IRequest<UsuarioDto>;
 
-/// <summary>Validaciones de entrada (formato, longitudes, requeridos). Las reglas de negocio van en el dominio.</summary>
 public sealed class RegistrarUsuarioValidator : AbstractValidator<RegistrarUsuarioCommand>
 {
     public RegistrarUsuarioValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.Nombre)
+            .NotEmpty().WithMessage("El nombre es obligatorio.")
+            .MaximumLength(Usuario.NombreMaximo);
+
+        RuleFor(x => x.Email)
+            .NotEmpty().WithMessage("El correo es obligatorio.")
+            .EmailAddress().WithMessage("El correo no es válido.")
+            .MaximumLength(Usuario.EmailMaximo);
+
+        RuleFor(x => x.Password)
+            .NotEmpty().WithMessage("La contraseña es obligatoria.")
+            .MinimumLength(8).WithMessage("La contraseña debe tener al menos 8 caracteres.")
+            .MaximumLength(72).WithMessage("La contraseña no puede superar 72 caracteres.")
+            .Matches("[A-Za-z]").WithMessage("La contraseña debe tener al menos una letra.")
+            .Matches("[0-9]").WithMessage("La contraseña debe tener al menos un número.");
     }
 }
 
@@ -30,9 +44,18 @@ public sealed class RegistrarUsuarioHandler : IRequestHandler<RegistrarUsuarioCo
         _unitOfWork = unitOfWork;
     }
 
-    public Task<UsuarioDto> Handle(RegistrarUsuarioCommand request, CancellationToken cancellationToken)
+    public async Task<UsuarioDto> Handle(RegistrarUsuarioCommand request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): Validar email único (IUsuarioRepository.ExisteEmailAsync), hashear la contraseña, Usuario.Crear, guardar y devolver el DTO.
-        throw new NotImplementedException("RegistrarUsuarioCommand");
+        var email = Usuario.NormalizarEmail(request.Email);
+        if (await _usuarios.ExisteEmailAsync(email, cancellationToken))
+        {
+            throw new ConflictoException("Ya existe una cuenta con ese correo.");
+        }
+
+        var usuario = Usuario.Crear(request.Nombre, email, _hasher.Hash(request.Password));
+        await _usuarios.AgregarAsync(usuario, cancellationToken);
+        await _unitOfWork.GuardarCambiosAsync(cancellationToken);
+
+        return usuario.ADto();
     }
 }

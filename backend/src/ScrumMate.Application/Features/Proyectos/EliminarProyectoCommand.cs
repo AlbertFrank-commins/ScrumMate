@@ -1,19 +1,19 @@
 using FluentValidation;
 using MediatR;
+using ScrumMate.Application.Common.Exceptions;
 using ScrumMate.Application.Common.Interfaces;
 using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Proyectos;
 
-/// <summary>Elimina el proyecto. Rol: Product Owner.</summary>
+/// <summary>Elimina el proyecto con todo su contenido. Rol: Product Owner.</summary>
 public sealed record EliminarProyectoCommand(Guid ProyectoId) : IRequest;
 
-/// <summary>Validaciones de entrada (formato, longitudes, requeridos). Las reglas de negocio van en el dominio.</summary>
 public sealed class EliminarProyectoValidator : AbstractValidator<EliminarProyectoCommand>
 {
     public EliminarProyectoValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.ProyectoId).NotEmpty();
     }
 }
 
@@ -30,9 +30,14 @@ public sealed class EliminarProyectoHandler : IRequestHandler<EliminarProyectoCo
         _unitOfWork = unitOfWork;
     }
 
-    public Task Handle(EliminarProyectoCommand request, CancellationToken cancellationToken)
+    public async Task Handle(EliminarProyectoCommand request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): ExigirRolAsync(ProductOwner) y eliminar.
-        throw new NotImplementedException("EliminarProyectoCommand");
+        await _autorizacion.ExigirRolAsync(request.ProyectoId, [RolProyecto.ProductOwner], cancellationToken);
+
+        var proyecto = await _proyectos.ObtenerPorIdAsync(request.ProyectoId, cancellationToken)
+            ?? throw new NoEncontradoException("Proyecto", request.ProyectoId);
+
+        _proyectos.Eliminar(proyecto);
+        await _unitOfWork.GuardarCambiosAsync(cancellationToken);
     }
 }
