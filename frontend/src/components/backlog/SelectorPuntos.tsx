@@ -1,7 +1,7 @@
 import { PUNTOS_FIBONACCI } from '../../lib/constantes'
 
 interface SelectorPuntosProps {
-  valor?: number
+  valor?: number | null
   onCambiar: (puntos: number) => void
 }
 

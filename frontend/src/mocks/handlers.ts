@@ -69,7 +69,7 @@ const epicasIniciales = (): EpicaMock[] => [
 ]
 const historiasIniciales = (): HistoriaMock[] => [
   { id: 'h-1', titulo: 'Iniciar sesión', descripcion: 'Como usuario quiero iniciar sesión', prioridad: 'Alta', estado: 'PorHacer', ordenBacklog: 0, epicaId: 'e-1', puntos: 3 },
-  { id: 'h-2', titulo: 'Crear historia', descripcion: 'Como PO quiero crear historias', prioridad: 'Media', estado: 'PorHacer', ordenBacklog: 1, epicaId: 'e-2' },
+  { id: 'h-2', titulo: 'Crear historia', descripcion: 'Como PO quiero crear historias', prioridad: 'Media', estado: 'PorHacer', ordenBacklog: 1, epicaId: 'e-2', puntos: null, sprintId: null, asignadoAId: null },
   { id: 'h-3', titulo: 'Tablero Kanban', descripcion: 'Como equipo quiero ver el sprint en columnas', prioridad: 'Alta', estado: 'EnProgreso', ordenBacklog: 2, epicaId: 'e-2', puntos: 5, sprintId: 's-1', asignadoAId: 'u-2' },
   { id: 'h-4', titulo: 'Registrar usuario', descripcion: 'Como visitante quiero crear una cuenta', prioridad: 'Media', estado: 'EnRevision', ordenBacklog: 3, epicaId: 'e-1', puntos: 2, sprintId: 's-1' },
 ]
@@ -245,7 +245,7 @@ export const handlers = [
         },
       ],
     })
-    return HttpResponse.json(nuevoId, { status: 201 })
+    return HttpResponse.json({ id: nuevoId }, { status: 201 })
   }),
 
   http.get('/api/v1/proyectos/:id', ({ params }) => {
@@ -385,7 +385,7 @@ export const handlers = [
     const sprint = sprintsDb.find((s) => s.id === params.id)
     const historia = historiasDb.find((h) => h.id === params.historiaId)
     if (!sprint || !historia) return noEncontrado()
-    if (historia.puntos === undefined) {
+    if (historia.puntos == null) {
       return conflicto('RN-05: Una historia sin puntos no puede entrar a un sprint')
     }
     historia.sprintId = sprint.id
@@ -543,7 +543,7 @@ export const handlers = [
     const cuerpo = (await request.json()) as { titulo: string; color: string }
     const nueva: EpicaMock = { id: `e-${epicasDb.length + 1}`, titulo: cuerpo.titulo, color: cuerpo.color }
     epicasDb.push(nueva)
-    return HttpResponse.json(nueva.id, { status: 201 })
+    return HttpResponse.json(nueva, { status: 201 })
   }),
 
   // ---- Historias (backlog) ----
@@ -563,7 +563,7 @@ export const handlers = [
       epicaId: cuerpo.epicaId,
     }
     historiasDb.push(nueva)
-    return HttpResponse.json(nueva.id, { status: 201 })
+    return HttpResponse.json(nueva, { status: 201 })
   }),
 
   http.get('/api/v1/historias/:id', ({ params }) => {
@@ -620,7 +620,7 @@ export const handlers = [
     const { dado, cuando, entonces } = (await request.json()) as { dado: string; cuando: string; entonces: string }
     const nuevo: CriterioMock = { id: `c-${criteriosDb.length + 1}`, historiaId: String(params.id), dado, cuando, entonces, cumplido: false }
     criteriosDb.push(nuevo)
-    return HttpResponse.json(nuevo.id, { status: 201 })
+    return HttpResponse.json({ id: nuevo.id, dado, cuando, entonces, cumplido: false }, { status: 201 })
   }),
 
   http.patch('/api/v1/criterios/:id', async ({ params, request }) => {

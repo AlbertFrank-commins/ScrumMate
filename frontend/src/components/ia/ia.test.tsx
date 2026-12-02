@@ -24,7 +24,7 @@ describe('BotonSugerirIa', () => {
 
     expect(await screen.findByText('5 puntos')).toBeInTheDocument()
     expect(screen.getByText('Sugerido por IA')).toBeInTheDocument()
-    expect((await historiasApi.obtener('h-2')).historia.puntos).toBeUndefined()
+    expect((await historiasApi.obtener('h-2')).historia.puntos).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Aceptar' }))
     await waitFor(() => expect(screen.queryByText('5 puntos')).not.toBeInTheDocument())

@@ -52,7 +52,7 @@ export default function FilaHistoria({ historia, epicas = [], miembrosNombres = 
       <Badge texto={historia.prioridad} color={colorPrioridad[historia.prioridad] ?? 'gris'} />
 
       {/* Puntos */}
-      {historia.puntos !== undefined && (
+      {historia.puntos != null && (
         <span className="shrink-0 w-7 h-7 rounded-full bg-primario-suave text-primario text-xs font-bold flex items-center justify-center">
           {historia.puntos}
         </span>

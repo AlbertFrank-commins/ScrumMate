@@ -1,4 +1,4 @@
-import type { CrearHistoriaDto, Epica, EstadoHistoria, Historia, HistoriaDetalle } from './tipos'
+import type { CrearHistoriaDto, Criterio, Epica, EstadoHistoria, Historia, HistoriaDetalle } from './tipos'
 import { cliente } from './cliente'
 
 /** GET /proyectos/{id}/epicas */
@@ -8,8 +8,8 @@ export async function listarEpicas(proyectoId: string): Promise<Epica[]> {
 }
 
 /** POST /proyectos/{id}/epicas */
-export async function crearEpica(proyectoId: string, titulo: string, color: string): Promise<string> {
-  const { data } = await cliente.post<string>(`/proyectos/${proyectoId}/epicas`, { titulo, color })
+export async function crearEpica(proyectoId: string, titulo: string, color: string): Promise<Epica> {
+  const { data } = await cliente.post<Epica>(`/proyectos/${proyectoId}/epicas`, { titulo, color })
   return data
 }
 
@@ -26,8 +26,8 @@ export async function obtener(historiaId: string): Promise<HistoriaDetalle> {
 }
 
 /** POST /proyectos/{id}/historias */
-export async function crear(proyectoId: string, dto: CrearHistoriaDto): Promise<string> {
-  const { data } = await cliente.post<string>(`/proyectos/${proyectoId}/historias`, dto)
+export async function crear(proyectoId: string, dto: CrearHistoriaDto): Promise<Historia> {
+  const { data } = await cliente.post<Historia>(`/proyectos/${proyectoId}/historias`, dto)
   return data
 }
 
@@ -62,8 +62,8 @@ export async function agregarCriterio(
   dado: string,
   cuando: string,
   entonces: string,
-): Promise<string> {
-  const { data } = await cliente.post<string>(`/historias/${historiaId}/criterios`, { dado, cuando, entonces })
+): Promise<Criterio> {
+  const { data } = await cliente.post<Criterio>(`/historias/${historiaId}/criterios`, { dado, cuando, entonces })
   return data
 }
 

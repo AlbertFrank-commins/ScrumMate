@@ -13,10 +13,10 @@ export async function obtener(id: string): Promise<ProyectoDetalle> {
   return data
 }
 
-/** POST /proyectos */
+/** POST /proyectos · la API responde `{ id }` */
 export async function crear(nombre: string, descripcion?: string): Promise<string> {
-  const { data } = await cliente.post<string>('/proyectos', { nombre, descripcion })
-  return data
+  const { data } = await cliente.post<{ id: string }>('/proyectos', { nombre, descripcion })
+  return data.id
 }
 
 /** PUT /proyectos/{id} */

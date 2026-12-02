@@ -17,7 +17,7 @@ interface FilaPlanProps {
 }
 
 function FilaPlan({ historia, accion, deshabilitada, cargando, onAccion }: FilaPlanProps) {
-  const sinPuntos = historia.puntos === undefined
+  const sinPuntos = historia.puntos == null
   const bloqueadaPorRn05 = accion === 'agregar' && sinPuntos
 
   return (

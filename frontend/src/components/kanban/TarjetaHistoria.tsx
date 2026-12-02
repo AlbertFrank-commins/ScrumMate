@@ -40,7 +40,7 @@ export default function TarjetaHistoria({ historia, nombreAsignado, onClick }: T
       <div className="mt-3 flex items-center gap-2">
         <Badge texto={ETIQUETA_PRIORIDAD[historia.prioridad]} color={COLOR_PRIORIDAD[historia.prioridad]} />
         <span className="flex-1" />
-        {historia.puntos !== undefined && (
+        {historia.puntos != null && (
           <span
             className="flex h-6 w-6 items-center justify-center rounded-full bg-primario-suave text-xs font-bold text-primario"
             aria-label={`${historia.puntos} puntos`}
