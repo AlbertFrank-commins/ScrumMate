@@ -1,11 +1,10 @@
 using FluentValidation;
 using MediatR;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Sprints;
 
-/// <summary>Cierra el sprint. Rol: Scrum Master (RN-03). RN-06.</summary>
+/// <summary>Cierra el sprint. Rol: Scrum Master (RN-03). RN-06: las historias sin terminar vuelven al backlog.</summary>
 public sealed record CerrarSprintCommand(Guid SprintId) : IRequest;
 
 /// <summary>Validaciones de entrada (formato, longitudes, requeridos). Las reglas de negocio van en el dominio.</summary>
@@ -13,7 +12,7 @@ public sealed class CerrarSprintValidator : AbstractValidator<CerrarSprintComman
 {
     public CerrarSprintValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.SprintId).NotEmpty();
     }
 }
 
@@ -30,9 +29,12 @@ public sealed class CerrarSprintHandler : IRequestHandler<CerrarSprintCommand>
         _unitOfWork = unitOfWork;
     }
 
-    public Task Handle(CerrarSprintCommand request, CancellationToken cancellationToken)
+    public async Task Handle(CerrarSprintCommand request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): ObtenerConHistoriasAsync y Sprint.Cerrar.
-        throw new NotImplementedException("CerrarSprintCommand");
+        var sprint = await SprintsComun.ObtenerSprintAsync(_sprints, request.SprintId, conHistorias: true, cancellationToken);
+        await _autorizacion.ExigirRolAsync(sprint.ProyectoId, SprintsComun.SoloScrumMaster, cancellationToken);
+
+        sprint.Cerrar();
+        await _unitOfWork.GuardarCambiosAsync(cancellationToken);
     }
 }
