@@ -89,7 +89,30 @@
 - RN-05: para meter una historia en el sprint debe tener puntos. Una historia no puede estar en dos sprints.
 - Se puede quitar una historia de un sprint planificado o activo, salvo que ya esté en `Hecho`. Al quitarla vuelve al backlog como `PorHacer`.
 - Al cerrar, las historias `PorHacer` y `EnProgreso` vuelven al backlog como `PorHacer`; las `Hecho` se quedan en el sprint. Por eso, tras el cierre, `puntosComprometidos` muestra solo lo terminado.
-- Para ver las historias de un sprint, el frontend usa el backlog y filtra por `sprintId`. El tablero Kanban llega en el commit 8.
+- Para ver las historias de un sprint, el frontend usa el backlog y filtra por `sprintId`, o el tablero Kanban.
+
+### Tablero Kanban (implementado)
+
+| Método | Ruta | Rol | Cuerpo | Respuestas |
+| --- | --- | --- | --- | --- |
+| GET | `/api/v1/sprints/{id}/tablero` | Miembro | — | 200 `TableroDto` · 403 · 404 |
+| PATCH | `/api/v1/historias/{id}/estado` | Miembro | `{ nuevoEstado }` | 200 `HistoriaDto` · 400 · 403 · 409 RN-07 |
+| PATCH | `/api/v1/historias/{id}/asignacion` | Miembro | `{ usuarioId }` (o `null` para quitar) | 200 `HistoriaDto` · 403 · 409 si no es miembro |
+| PATCH | `/api/v1/criterios/{id}` | Miembro | `{ cumplido }` | 200 `CriterioDto` · 403 · 404 · 409 RN-07 |
+
+- `TableroDto` = `{ sprintId, columnas: [{ estado, puntos, historias: [HistoriaDto] }] }`. Siempre trae 4 columnas en este orden: `PorHacer`, `EnProgreso`, `EnRevision`, `Hecho`. Dentro de cada columna, las historias van en el orden del backlog.
+- Solo se mueven historias que están en un sprint **activo** (409 `HISTORIA-SIN-SPRINT` o `SPRINT-NO-ACTIVO`).
+- Entre `PorHacer`, `EnProgreso` y `EnRevision` se mueve libremente. A `Hecho` solo se llega desde `EnRevision` y con todos los criterios cumplidos (RN-07). Desde `Hecho` se puede reabrir.
+- Cada cambio de estado guarda una fila en `historial_estados` (estado anterior, nuevo, usuario y fecha UTC). Es la base del burndown (commit 9). Mover a la misma columna no guarda nada.
+- En una historia en `Hecho` no se desmarcan criterios: primero hay que reabrirla.
+
+### Errores de formato (400)
+
+Si el cuerpo no se puede leer (JSON mal formado, un enum que no existe como `"Volando"`, una fecha imposible o un cuerpo vacío), la API responde 400 con el mismo formato y en español:
+
+```json
+{ "title": "Hay datos inválidos en la solicitud.", "status": 400, "errors": { "nuevoEstado": ["El valor enviado no es válido."] } }
+```
 
 > TODO (Albert): resto de endpoints a medida que se implementen.
 

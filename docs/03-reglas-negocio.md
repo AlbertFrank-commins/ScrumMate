@@ -12,7 +12,7 @@ Cada regla lanza una `ReglaNegocioException` con su código; la API responde **4
 | RN-04 | Los puntos solo admiten 1, 2, 3, 5, 8, 13 o 21 | `Historia.Estimar()` + check `ck_historias_puntos_fibonacci` | **Implementada** |
 | RN-05 | Una historia sin puntos no puede entrar a un sprint | `Sprint.AgregarHistoria()` → `Historia.MoverASprint()` | **Implementada** |
 | RN-06 | No se cierra un sprint con historias en revisión; las pendientes vuelven al backlog | `Sprint.Cerrar()` | **Implementada** |
-| RN-07 | Una historia pasa a Hecho solo desde En revisión y con todos sus criterios cumplidos | `Historia.CambiarEstado()` | Pendiente (commit 8) |
+| RN-07 | Una historia pasa a Hecho solo desde En revisión y con todos sus criterios cumplidos | `Historia.CambiarEstado()` y `Historia.MarcarCriterio()` | **Implementada** |
 | RN-08 | La fecha de fin del sprint es posterior a la de inicio y dura de 1 a 4 semanas (7 a 28 días contando ambos) | `Sprint.Crear()` + check `ck_sprints_fechas` | **Implementada** |
 | RN-09 | Un proyecto siempre tiene al menos un Product Owner | `Proyecto.QuitarMiembro()` y `Proyecto.CambiarRolMiembro()` | **Implementada** |
 | RN-10 | Las sugerencias de la IA no se guardan como datos hasta que el usuario las acepta | Caso de uso `AceptarSugerencia` | Pendiente (commit 11) |
@@ -34,6 +34,13 @@ Cada regla lanza una `ReglaNegocioException` con su código; la API responde **4
 | HISTORIA-NO-EN-SPRINT | Solo se quita del sprint una historia que esté en él | 409 |
 | HISTORIA-TERMINADA | Una historia en Hecho no se puede quitar del sprint | 409 |
 | — | La historia que se mete en un sprint debe ser del mismo proyecto | 404 |
+| HISTORIA-SIN-SPRINT | Solo se mueve en el tablero una historia que está en un sprint | 409 |
+| SPRINT-NO-ACTIVO | El tablero solo se mueve mientras el sprint está activo | 409 |
+| ASIGNADO-NO-MIEMBRO | Una historia solo se asigna a un miembro del proyecto | 409 |
+| CRITERIO-NO-EXISTE | El criterio debe pertenecer a la historia | 409 |
+| — | En una historia en Hecho no se desmarcan criterios; primero se reabre (RN-07) | 409 |
+| — | Una historia en Hecho se puede reabrir moviéndola a otra columna | — |
+| — | Una historia sin criterios puede pasar de En revisión a Hecho | — |
 
 ## Ejemplos
 
@@ -42,6 +49,10 @@ Cada regla lanza una `ReglaNegocioException` con su código; la API responde **4
 **RN-01 y RN-06.** Eliana (Scrum Master) inicia el Sprint 1. Si intenta iniciar el Sprint 2 antes de cerrar el 1, la API responde 409 RN-01.
 - Al cerrar el Sprint 1 con una historia en revisión, la API responde 409 RN-06.
 - Cuando esa historia pasa a Hecho, el cierre funciona: lo terminado se queda en el sprint y lo pendiente vuelve al backlog.
+
+**RN-07.** Ezequiel mueve "Login" de Por hacer a Hecho y la API responde 409: primero debe pasar por En revisión.
+- Ya en En revisión, si falta un criterio por cumplir, responde 409 "Faltan 1 criterio(s) de aceptación por cumplir."
+- Cuando marca todos los criterios, la historia pasa a Hecho. Cada movimiento queda en el historial con quién lo hizo y cuándo.
 
 **RN-05.** Si Eliana intenta meter en el sprint una historia sin estimar, la API responde 409 con "La historia no tiene puntos. Estímala antes de agregarla al sprint."
 

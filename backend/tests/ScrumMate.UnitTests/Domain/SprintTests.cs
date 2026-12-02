@@ -19,8 +19,16 @@ public class SprintTests
         return historia;
     }
 
-    private static void PonerEstado(Historia historia, EstadoHistoria estado) =>
-        typeof(Historia).GetProperty(nameof(Historia.Estado))!.SetValue(historia, estado);
+    private static void PonerEstado(Historia historia, EstadoHistoria estado)
+    {
+        var usuario = Guid.NewGuid();
+        if (estado == EstadoHistoria.Hecho)
+        {
+            historia.CambiarEstado(EstadoHistoria.EnRevision, usuario);
+        }
+
+        historia.CambiarEstado(estado, usuario);
+    }
 
     [Fact]
     public void Crear_DatosValidos_QuedaPlanificado()

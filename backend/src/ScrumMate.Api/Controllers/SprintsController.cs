@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ScrumMate.Application.Features.Kanban;
 using ScrumMate.Application.Features.Sprints;
 
 namespace ScrumMate.Api.Controllers;
@@ -77,12 +78,13 @@ public sealed class SprintsController : ControllerBase
         return NoContent();
     }
 
-    /// <summary>ObtenerTableroQuery.</summary>
+    /// <summary>Tablero Kanban del sprint: 4 columnas con sus historias y puntos. Rol: miembro.</summary>
     [HttpGet("{id:guid}/tablero")]
-    public Task<IActionResult> ObtenerTablero(Guid id, CancellationToken ct)
+    [ProducesResponseType<TableroDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ObtenerTablero(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(ObtenerTablero));
+        return Ok(await _mediator.Send(new ObtenerTableroQuery(id), ct));
     }
 
     /// <summary>ObtenerBurndownQuery.</summary>

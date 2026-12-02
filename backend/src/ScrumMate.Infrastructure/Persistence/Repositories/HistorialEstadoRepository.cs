@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using ScrumMate.Application.Common.Interfaces;
 using ScrumMate.Domain.Entities;
 
@@ -12,9 +13,11 @@ public sealed class HistorialEstadoRepository : IHistorialEstadoRepository
         _db = db;
     }
 
-    public Task<IReadOnlyList<HistorialEstado>> ListarPorSprintAsync(Guid sprintId, CancellationToken ct = default)
-    {
-        // TODO (Albert)
-        throw new NotImplementedException(nameof(ListarPorSprintAsync));
-    }
+    /// <summary>Cambios de estado de las historias que están en el sprint, del más antiguo al más reciente.</summary>
+    public async Task<IReadOnlyList<HistorialEstado>> ListarPorSprintAsync(Guid sprintId, CancellationToken ct = default) =>
+        await _db.HistorialEstados
+            .AsNoTracking()
+            .Where(h => _db.Historias.Any(x => x.Id == h.HistoriaId && x.SprintId == sprintId))
+            .OrderBy(h => h.Fecha)
+            .ToListAsync(ct);
 }
