@@ -11,7 +11,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-scrummate}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-scrummate}" ]
       interval: 5s
       retries: 10
 
@@ -28,7 +28,7 @@ services:
       - ollama
     environment:
       OLLAMA_HOST: http://ollama:11434
-    entrypoint: ["ollama", "pull", "${Ollama__Model:-qwen2.5:3b}"]
+    entrypoint: [ "ollama", "pull", "${Ollama__Model:-qwen2.5:3b}" ]
     restart: "no"
 
   api:
@@ -55,7 +55,6 @@ services:
       - "5173:80"
     depends_on:
       - api
-    # TODO (Ezequiel): en nginx.conf, redirigir /api a http://api:8080 para que el frontend en Docker llegue a la API.
 
 volumes:
   pgdata:
