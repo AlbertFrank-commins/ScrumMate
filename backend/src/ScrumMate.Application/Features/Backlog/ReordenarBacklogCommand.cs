@@ -1,19 +1,24 @@
 using FluentValidation;
 using MediatR;
+using ScrumMate.Application.Common.Exceptions;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Backlog;
 
-/// <summary>Guarda el nuevo orden del backlog. Rol: Product Owner (RN-02).</summary>
+/// <summary>
+/// Guarda el nuevo orden del backlog: la lista debe traer todas las historias del proyecto, en el orden deseado.
+/// Rol: Product Owner (RN-02).
+/// </summary>
 public sealed record ReordenarBacklogCommand(Guid ProyectoId, IReadOnlyList<Guid> HistoriaIds) : IRequest;
 
-/// <summary>Validaciones de entrada (formato, longitudes, requeridos). Las reglas de negocio van en el dominio.</summary>
 public sealed class ReordenarBacklogValidator : AbstractValidator<ReordenarBacklogCommand>
 {
     public ReordenarBacklogValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.ProyectoId).NotEmpty();
+        RuleFor(x => x.HistoriaIds)
+            .NotEmpty().WithMessage("La lista de historias es obligatoria.")
+            .Must(ids => ids.Distinct().Count() == ids.Count).WithMessage("La lista tiene historias repetidas.");
     }
 }
 
@@ -30,9 +35,21 @@ public sealed class ReordenarBacklogHandler : IRequestHandler<ReordenarBacklogCo
         _unitOfWork = unitOfWork;
     }
 
-    public Task Handle(ReordenarBacklogCommand request, CancellationToken cancellationToken)
+    public async Task Handle(ReordenarBacklogCommand request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): Recorrer HistoriaIds y llamar CambiarOrden(i).
-        throw new NotImplementedException("ReordenarBacklogCommand");
+        await _autorizacion.ExigirRolAsync(request.ProyectoId, BacklogComun.SoloProductOwner, cancellationToken);
+
+        var historias = (await _historias.ListarBacklogAsync(request.ProyectoId, cancellationToken)).ToDictionary(h => h.Id);
+        if (historias.Count != request.HistoriaIds.Count || request.HistoriaIds.Any(id => !historias.ContainsKey(id)))
+        {
+            throw new ConflictoException("La lista debe incluir exactamente todas las historias del proyecto. Recarga el backlog e inténtalo de nuevo.");
+        }
+
+        for (var i = 0; i < request.HistoriaIds.Count; i++)
+        {
+            historias[request.HistoriaIds[i]].CambiarOrden(i + 1);
+        }
+
+        await _unitOfWork.GuardarCambiosAsync(cancellationToken);
     }
 }

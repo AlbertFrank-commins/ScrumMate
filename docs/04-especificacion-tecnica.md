@@ -47,6 +47,28 @@
 - Eliminar un proyecto borra en cascada sus miembros, épicas, sprints, historias y sugerencias de IA.
 - Los enums viajan como texto en toda la API: `"ProductOwner"`, `"ScrumMaster"`, `"Desarrollador"`.
 
+### Backlog (implementado)
+
+| Método | Ruta | Rol | Cuerpo | Respuestas |
+| --- | --- | --- | --- | --- |
+| GET | `/api/v1/proyectos/{id}/epicas` | Miembro | — | 200 lista de `EpicaDto` |
+| POST | `/api/v1/proyectos/{id}/epicas` | Product Owner | `{ titulo, descripcion?, color? }` | 201 `EpicaDto` · 400 · 403 |
+| GET | `/api/v1/proyectos/{id}/historias` | Miembro | — | 200 lista de `HistoriaDto` en orden de backlog |
+| POST | `/api/v1/proyectos/{id}/historias` | Product Owner | `{ titulo, descripcion?, prioridad, epicaId? }` | 201 `HistoriaDto` · 400 · 403 · 404 épica |
+| PUT | `/api/v1/proyectos/{id}/backlog/orden` | Product Owner | `{ historiaIds: [...] }` (todas, en el orden deseado) | 204 · 403 · 409 |
+| GET | `/api/v1/historias/{id}` | Miembro | — | 200 `HistoriaDetalleDto` · 404 |
+| PUT | `/api/v1/historias/{id}` | Product Owner | `{ titulo, descripcion?, prioridad, epicaId? }` | 200 `HistoriaDto` · 403 · 404 |
+| DELETE | `/api/v1/historias/{id}` | Product Owner | — | 204 · 403 · 409 si está en un sprint |
+| PATCH | `/api/v1/historias/{id}/estimacion` | Miembro | `{ puntos }` | 200 `HistoriaDto` · 409 RN-04 |
+| POST | `/api/v1/historias/{id}/criterios` | Product Owner | `{ dado, cuando, entonces }` | 201 `CriterioDto` · 400 · 403 |
+
+- `EpicaDto` = `{ id, titulo, descripcion, color }`. El color es `#RRGGBB` (por defecto `#4F46E5`).
+- `HistoriaDto` = `{ id, titulo, descripcion, prioridad, puntos, estado, ordenBacklog, epicaId, sprintId, asignadoAId }`.
+- `HistoriaDetalleDto` = `{ historia, criterios: [{ id, dado, cuando, entonces, cumplido }] }`.
+- Prioridad: `"Baja"`, `"Media"`, `"Alta"` o `"Critica"`. Estado: `"PorHacer"`, `"EnProgreso"`, `"EnRevision"` o `"Hecho"`.
+- Una historia nueva queda al final del backlog, en estado `PorHacer` y sin puntos.
+- El backlog trae todas las historias del proyecto; las que están en un sprint traen su `sprintId`, para que el frontend las agrupe.
+
 > TODO (Albert): resto de endpoints a medida que se implementen.
 
 ## Flujo de la IA

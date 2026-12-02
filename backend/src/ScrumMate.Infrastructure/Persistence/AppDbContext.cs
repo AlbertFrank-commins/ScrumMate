@@ -21,6 +21,13 @@ public sealed class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        // Los ids los genera el dominio (EntidadBase), no EF ni la base de datos. Así una entidad nueva
+        // agregada a una colección (un criterio a una historia, por ejemplo) se inserta en lugar de actualizarse.
+        foreach (var entidad in modelBuilder.Model.GetEntityTypes().Where(t => typeof(EntidadBase).IsAssignableFrom(t.ClrType)))
+        {
+            modelBuilder.Entity(entidad.ClrType).Property(nameof(EntidadBase.Id)).ValueGeneratedNever();
+        }
+
         modelBuilder.UsarSnakeCase();
     }
 
