@@ -1,12 +1,14 @@
-// Llamadas HTTP de reportes. Usar `cliente` de ./cliente.
 import type { Burndown, Velocidad } from './tipos'
+import { cliente } from './cliente'
 
 /** GET /sprints/{id}/burndown */
 export async function burndown(sprintId: string): Promise<Burndown> {
-  throw new Error('TODO (Eliana): GET /sprints/{id}/burndown')
+  const { data } = await cliente.get<Burndown>(`/sprints/${sprintId}/burndown`)
+  return data
 }
 
 /** GET /proyectos/{id}/velocidad */
 export async function velocidad(proyectoId: string): Promise<Velocidad[]> {
-  throw new Error('TODO (Eliana): GET /proyectos/{id}/velocidad')
+  const { data } = await cliente.get<Velocidad[]>(`/proyectos/${proyectoId}/velocidad`)
+  return data
 }
