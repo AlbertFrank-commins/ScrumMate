@@ -115,44 +115,53 @@ public sealed class ProyectosController : ControllerBase
         return NoContent();
     }
 
-    /// <summary>ListarEpicasQuery. Rol: miembro.</summary>
+    /// <summary>Épicas del proyecto. Rol: miembro.</summary>
     [HttpGet("{id:guid}/epicas")]
-    public Task<IActionResult> ListarEpicas(Guid id, CancellationToken ct)
+    [ProducesResponseType<IReadOnlyList<EpicaDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ListarEpicas(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(ListarEpicas));
+        return Ok(await _mediator.Send(new ListarEpicasQuery(id), ct));
     }
 
-    /// <summary>CrearEpicaCommand. Rol: PO.</summary>
+    /// <summary>Crea una épica. Rol: Product Owner (RN-02).</summary>
     [HttpPost("{id:guid}/epicas")]
-    public Task<IActionResult> CrearEpica(Guid id, [FromBody] CrearEpicaCommand comando, CancellationToken ct)
+    [ProducesResponseType<EpicaDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> CrearEpica(Guid id, [FromBody] CrearEpicaCommand comando, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(CrearEpica));
+        var epica = await _mediator.Send(comando with { ProyectoId = id }, ct);
+        return CreatedAtAction(nameof(ListarEpicas), new { id }, epica);
     }
 
-    /// <summary>ObtenerBacklogQuery. Rol: miembro.</summary>
+    /// <summary>Historias del proyecto en el orden del backlog. Rol: miembro.</summary>
     [HttpGet("{id:guid}/historias")]
-    public Task<IActionResult> ObtenerBacklog(Guid id, CancellationToken ct)
+    [ProducesResponseType<IReadOnlyList<HistoriaDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ObtenerBacklog(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(ObtenerBacklog));
+        return Ok(await _mediator.Send(new ObtenerBacklogQuery(id), ct));
     }
 
-    /// <summary>CrearHistoriaCommand. Rol: PO (RN-02).</summary>
+    /// <summary>Crea una historia al final del backlog. Rol: Product Owner (RN-02).</summary>
+    /// <response code="404">La épica indicada no existe en este proyecto.</response>
     [HttpPost("{id:guid}/historias")]
-    public Task<IActionResult> CrearHistoria(Guid id, [FromBody] CrearHistoriaCommand comando, CancellationToken ct)
+    [ProducesResponseType<HistoriaDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CrearHistoria(Guid id, [FromBody] CrearHistoriaCommand comando, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(CrearHistoria));
+        var historia = await _mediator.Send(comando with { ProyectoId = id }, ct);
+        return Created($"/api/v1/historias/{historia.Id}", historia);
     }
 
-    /// <summary>ReordenarBacklogCommand. Rol: PO (RN-02).</summary>
+    /// <summary>Guarda el orden del backlog: enviar todas las historias en el orden deseado. Rol: Product Owner (RN-02).</summary>
+    /// <response code="409">La lista no coincide con las historias del proyecto.</response>
     [HttpPut("{id:guid}/backlog/orden")]
-    public Task<IActionResult> ReordenarBacklog(Guid id, [FromBody] ReordenarBacklogCommand comando, CancellationToken ct)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ReordenarBacklog(Guid id, [FromBody] ReordenarBacklogCommand comando, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(ReordenarBacklog));
+        await _mediator.Send(comando with { ProyectoId = id }, ct);
+        return NoContent();
     }
 
     /// <summary>ListarSprintsQuery. Rol: miembro.</summary>

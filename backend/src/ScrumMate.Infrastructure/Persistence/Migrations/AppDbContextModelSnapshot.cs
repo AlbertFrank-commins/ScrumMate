@@ -25,7 +25,6 @@ namespace ScrumMate.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ScrumMate.Domain.Entities.CriterioAceptacion", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -72,7 +71,6 @@ namespace ScrumMate.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ScrumMate.Domain.Entities.Epica", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -116,7 +114,6 @@ namespace ScrumMate.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ScrumMate.Domain.Entities.Historia", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -194,7 +191,6 @@ namespace ScrumMate.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ScrumMate.Domain.Entities.HistorialEstado", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -268,7 +264,6 @@ namespace ScrumMate.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ScrumMate.Domain.Entities.Proyecto", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -306,7 +301,6 @@ namespace ScrumMate.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ScrumMate.Domain.Entities.Sprint", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -361,7 +355,6 @@ namespace ScrumMate.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ScrumMate.Domain.Entities.SugerenciaIa", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -424,7 +417,6 @@ namespace ScrumMate.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("ScrumMate.Domain.Entities.Usuario", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 

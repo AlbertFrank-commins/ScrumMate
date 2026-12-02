@@ -58,3 +58,42 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "rol": "ScrumMaster" }
+
+### 10. Crear épica (solo Product Owner)
+# @name crearEpica
+POST {{api}}/proyectos/{{proyectoId}}/epicas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Asistente IA", "color": "#7E22CE" }
+
+### 11. Crear historia (solo Product Owner)
+# @name crearHistoria
+POST {{api}}/proyectos/{{proyectoId}}/historias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Como PO quiero generar historias desde una idea", "prioridad": "Alta", "epicaId": "{{crearEpica.response.body.id}}" }
+
+### 12. Estimar (RN-04: 1, 2, 3, 5, 8, 13 o 21)
+@historiaId = {{crearHistoria.response.body.id}}
+PATCH {{api}}/historias/{{historiaId}}/estimacion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "puntos": 5 }
+
+### 13. Agregar criterio de aceptación
+POST {{api}}/historias/{{historiaId}}/criterios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "dado": "una idea escrita", "cuando": "pulso Generar", "entonces": "veo de 3 a 6 historias sugeridas" }
+
+### 14. Backlog del proyecto
+GET {{api}}/proyectos/{{proyectoId}}/historias
+Authorization: Bearer {{token}}
+
+### 15. Detalle de la historia con criterios
+GET {{api}}/historias/{{historiaId}}
+Authorization: Bearer {{token}}
