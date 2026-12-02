@@ -1,19 +1,18 @@
 using FluentValidation;
 using MediatR;
+using ScrumMate.Application.Common.Exceptions;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Backlog;
 
-/// <summary>Elimina una historia del backlog. Rol: Product Owner.</summary>
+/// <summary>Elimina una historia que no está en ningún sprint. Rol: Product Owner (RN-02).</summary>
 public sealed record EliminarHistoriaCommand(Guid HistoriaId) : IRequest;
 
-/// <summary>Validaciones de entrada (formato, longitudes, requeridos). Las reglas de negocio van en el dominio.</summary>
 public sealed class EliminarHistoriaValidator : AbstractValidator<EliminarHistoriaCommand>
 {
     public EliminarHistoriaValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.HistoriaId).NotEmpty();
     }
 }
 
@@ -30,9 +29,17 @@ public sealed class EliminarHistoriaHandler : IRequestHandler<EliminarHistoriaCo
         _unitOfWork = unitOfWork;
     }
 
-    public Task Handle(EliminarHistoriaCommand request, CancellationToken cancellationToken)
+    public async Task Handle(EliminarHistoriaCommand request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): No permitir si está en un sprint activo.
-        throw new NotImplementedException("EliminarHistoriaCommand");
+        var historia = await BacklogComun.ObtenerHistoriaAsync(_historias, request.HistoriaId, conCriterios: false, cancellationToken);
+        await _autorizacion.ExigirRolAsync(historia.ProyectoId, BacklogComun.SoloProductOwner, cancellationToken);
+
+        if (historia.SprintId is not null)
+        {
+            throw new ConflictoException("La historia está en un sprint. Quítala del sprint antes de eliminarla.");
+        }
+
+        _historias.Eliminar(historia);
+        await _unitOfWork.GuardarCambiosAsync(cancellationToken);
     }
 }

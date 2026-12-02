@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using ScrumMate.Application.Common.Interfaces;
 using ScrumMate.Domain.Entities;
 
@@ -12,21 +13,12 @@ public sealed class EpicaRepository : IEpicaRepository
         _db = db;
     }
 
-    public Task<Epica?> ObtenerPorIdAsync(Guid id, CancellationToken ct = default)
-    {
-        // TODO (Albert)
-        throw new NotImplementedException(nameof(ObtenerPorIdAsync));
-    }
+    public Task<Epica?> ObtenerPorIdAsync(Guid id, CancellationToken ct = default) =>
+        _db.Epicas.FirstOrDefaultAsync(e => e.Id == id, ct);
 
-    public Task<IReadOnlyList<Epica>> ListarPorProyectoAsync(Guid proyectoId, CancellationToken ct = default)
-    {
-        // TODO (Albert)
-        throw new NotImplementedException(nameof(ListarPorProyectoAsync));
-    }
+    public async Task<IReadOnlyList<Epica>> ListarPorProyectoAsync(Guid proyectoId, CancellationToken ct = default) =>
+        await _db.Epicas.Where(e => e.ProyectoId == proyectoId).OrderBy(e => e.Titulo).ToListAsync(ct);
 
-    public Task AgregarAsync(Epica epica, CancellationToken ct = default)
-    {
-        // TODO (Albert)
-        throw new NotImplementedException(nameof(AgregarAsync));
-    }
+    public async Task AgregarAsync(Epica epica, CancellationToken ct = default) =>
+        await _db.Epicas.AddAsync(epica, ct);
 }

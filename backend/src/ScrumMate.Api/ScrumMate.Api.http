@@ -3,14 +3,97 @@
 ### Salud
 GET http://localhost:5080/health
 
-### Registro
+### 1. Registro
 POST {{api}}/auth/registro
 Content-Type: application/json
 
-{ "nombre": "Albert", "email": "albert@scrummate.dev", "password": "Cambiar123!" }
+{ "nombre": "Albert", "email": "albert@scrummate.dev", "password": "Secreta123" }
 
-### Login
+### 2. Login (copia el "token" de la respuesta en @token)
+# @name login
 POST {{api}}/auth/login
 Content-Type: application/json
 
-{ "email": "albert@scrummate.dev", "password": "Cambiar123!" }
+{ "email": "albert@scrummate.dev", "password": "Secreta123" }
+
+### 3. Usuario actual (usa el token del login anterior)
+@token = {{login.response.body.token}}
+GET {{api}}/auth/yo
+Authorization: Bearer {{token}}
+
+### 4. Crear proyecto
+# @name crearProyecto
+POST {{api}}/proyectos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "ScrumMate", "descripcion": "Proyecto final de SCM I" }
+
+### 5. Mis proyectos
+GET {{api}}/proyectos
+Authorization: Bearer {{token}}
+
+### 6. Detalle del proyecto
+@proyectoId = {{crearProyecto.response.body.id}}
+GET {{api}}/proyectos/{{proyectoId}}
+Authorization: Bearer {{token}}
+
+### 7. Editar proyecto (solo Product Owner)
+PUT {{api}}/proyectos/{{proyectoId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "ScrumMate v2", "descripcion": "Gestor ágil con IA local" }
+
+### 8. Agregar miembro por correo (solo Product Owner; la persona debe tener cuenta)
+POST {{api}}/proyectos/{{proyectoId}}/miembros
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "email": "eliana@scrummate.dev", "rol": "Desarrollador" }
+
+### 9. Cambiar rol de un miembro (reemplaza el id del usuario)
+PUT {{api}}/proyectos/{{proyectoId}}/miembros/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "rol": "ScrumMaster" }
+
+### 10. Crear épica (solo Product Owner)
+# @name crearEpica
+POST {{api}}/proyectos/{{proyectoId}}/epicas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Asistente IA", "color": "#7E22CE" }
+
+### 11. Crear historia (solo Product Owner)
+# @name crearHistoria
+POST {{api}}/proyectos/{{proyectoId}}/historias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Como PO quiero generar historias desde una idea", "prioridad": "Alta", "epicaId": "{{crearEpica.response.body.id}}" }
+
+### 12. Estimar (RN-04: 1, 2, 3, 5, 8, 13 o 21)
+@historiaId = {{crearHistoria.response.body.id}}
+PATCH {{api}}/historias/{{historiaId}}/estimacion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "puntos": 5 }
+
+### 13. Agregar criterio de aceptación
+POST {{api}}/historias/{{historiaId}}/criterios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "dado": "una idea escrita", "cuando": "pulso Generar", "entonces": "veo de 3 a 6 historias sugeridas" }
+
+### 14. Backlog del proyecto
+GET {{api}}/proyectos/{{proyectoId}}/historias
+Authorization: Bearer {{token}}
+
+### 15. Detalle de la historia con criterios
+GET {{api}}/historias/{{historiaId}}
+Authorization: Bearer {{token}}

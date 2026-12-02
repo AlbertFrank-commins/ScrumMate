@@ -1,7 +1,5 @@
-using FluentValidation;
 using MediatR;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Backlog;
 
@@ -19,9 +17,10 @@ public sealed class ListarEpicasHandler : IRequestHandler<ListarEpicasQuery, IRe
         _autorizacion = autorizacion;
     }
 
-    public Task<IReadOnlyList<EpicaDto>> Handle(ListarEpicasQuery request, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<EpicaDto>> Handle(ListarEpicasQuery request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): ListarPorProyectoAsync y mapear.
-        throw new NotImplementedException("ListarEpicasQuery");
+        await _autorizacion.ExigirMiembroAsync(request.ProyectoId, cancellationToken);
+        var epicas = await _epicas.ListarPorProyectoAsync(request.ProyectoId, cancellationToken);
+        return epicas.Select(e => e.ADto()).ToList();
     }
 }

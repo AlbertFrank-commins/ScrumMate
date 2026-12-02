@@ -1,11 +1,9 @@
-using FluentValidation;
 using MediatR;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Proyectos;
 
-/// <summary>Lista los proyectos donde el usuario es miembro.</summary>
+/// <summary>Lista los proyectos donde el usuario es miembro, ordenados por nombre.</summary>
 public sealed record ListarMisProyectosQuery() : IRequest<IReadOnlyList<ProyectoResumenDto>>;
 
 public sealed class ListarMisProyectosHandler : IRequestHandler<ListarMisProyectosQuery, IReadOnlyList<ProyectoResumenDto>>
@@ -19,9 +17,13 @@ public sealed class ListarMisProyectosHandler : IRequestHandler<ListarMisProyect
         _usuarioActual = usuarioActual;
     }
 
-    public Task<IReadOnlyList<ProyectoResumenDto>> Handle(ListarMisProyectosQuery request, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ProyectoResumenDto>> Handle(ListarMisProyectosQuery request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): IProyectoRepository.ListarPorUsuarioAsync y mapear.
-        throw new NotImplementedException("ListarMisProyectosQuery");
+        var usuarioId = _usuarioActual.Id;
+        var proyectos = await _proyectos.ListarPorUsuarioAsync(usuarioId, cancellationToken);
+
+        return proyectos
+            .Select(p => new ProyectoResumenDto(p.Id, p.Nombre, p.Descripcion, p.ObtenerRol(usuarioId)!.Value, p.Miembros.Count))
+            .ToList();
     }
 }

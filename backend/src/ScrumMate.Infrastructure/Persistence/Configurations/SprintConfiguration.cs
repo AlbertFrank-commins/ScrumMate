@@ -8,10 +8,18 @@ public sealed class SprintConfiguration : IEntityTypeConfiguration<Sprint>
 {
     public void Configure(EntityTypeBuilder<Sprint> builder)
     {
-        builder.ToTable("sprints");
+        builder.ToTable("sprints", t =>
+            t.HasCheckConstraint("ck_sprints_fechas", "fecha_fin > fecha_inicio"));
         builder.HasKey(x => x.Id);
 
-        // TODO (Albert): columnas en snake_case, longitudes, índices y relaciones.
-        // nombre varchar(80); CHECK fecha_fin > fecha_inicio; índice único parcial (proyecto_id) WHERE estado = 1 (RN-01).
+        builder.Property(x => x.Nombre).HasMaxLength(80).IsRequired();
+        builder.Property(x => x.Estado).HasConversion<short>();
+        builder.Navigation(x => x.Historias).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        // RN-01: un solo sprint activo por proyecto (EstadoSprint.Activo = 1).
+        builder.HasIndex(x => x.ProyectoId)
+            .IsUnique()
+            .HasFilter("estado = 1")
+            .HasDatabaseName("ux_sprints_un_activo_por_proyecto");
     }
 }

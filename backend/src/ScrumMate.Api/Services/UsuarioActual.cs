@@ -1,3 +1,5 @@
+using System.IdentityModel.Tokens.Jwt;
+using ScrumMate.Application.Common.Exceptions;
 using ScrumMate.Application.Common.Interfaces;
 
 namespace ScrumMate.Api.Services;
@@ -12,7 +14,16 @@ public sealed class UsuarioActual : IUsuarioActual
         _accessor = accessor;
     }
 
-    public Guid Id => throw new NotImplementedException("TODO (Albert): Guid.Parse del claim sub.");
+    public Guid Id
+    {
+        get
+        {
+            var sub = _accessor.HttpContext?.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+            return Guid.TryParse(sub, out var id)
+                ? id
+                : throw new CredencialesInvalidasException();
+        }
+    }
 
     public bool EstaAutenticado => _accessor.HttpContext?.User.Identity?.IsAuthenticated ?? false;
 }

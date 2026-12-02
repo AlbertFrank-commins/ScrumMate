@@ -18,5 +18,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\ScrumMate.Domain\ScrumMate.Domain.csproj" />
     <ProjectReference Include="..\..\src\ScrumMate.Application\ScrumMate.Application.csproj" />
+    <ProjectReference Include="..\..\src\ScrumMate.Infrastructure\ScrumMate.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

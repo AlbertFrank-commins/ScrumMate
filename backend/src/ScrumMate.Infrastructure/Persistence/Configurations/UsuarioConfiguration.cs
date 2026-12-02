@@ -11,7 +11,10 @@ public sealed class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
         builder.ToTable("usuarios");
         builder.HasKey(x => x.Id);
 
-        // TODO (Albert): columnas en snake_case, longitudes, índices y relaciones.
-        // nombre varchar(100), email varchar(150) UNIQUE, password_hash text.
+        builder.Property(x => x.Nombre).HasMaxLength(100).IsRequired();
+        builder.Property(x => x.Email).HasMaxLength(150).IsRequired();
+        builder.Property(x => x.PasswordHash).IsRequired();
+
+        builder.HasIndex(x => x.Email).IsUnique();
     }
 }

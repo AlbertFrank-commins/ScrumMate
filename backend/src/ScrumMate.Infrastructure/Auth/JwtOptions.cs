@@ -4,6 +4,7 @@ namespace ScrumMate.Infrastructure.Auth;
 public sealed class JwtOptions
 {
     public const string Seccion = "Jwt";
+    public const int LongitudMinimaSecret = 32;
 
     public string Secret { get; set; } = string.Empty;
     public string Issuer { get; set; } = "scrummate";

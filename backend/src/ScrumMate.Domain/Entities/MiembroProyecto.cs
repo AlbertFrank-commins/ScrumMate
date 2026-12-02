@@ -16,13 +16,16 @@ public class MiembroProyecto
 
     public static MiembroProyecto Crear(Guid proyectoId, Guid usuarioId, RolProyecto rol)
     {
-        // TODO (Albert)
-        throw new NotImplementedException("MiembroProyecto.Crear");
+        if (usuarioId == Guid.Empty)
+        {
+            throw new ArgumentException("El usuario es obligatorio.", nameof(usuarioId));
+        }
+
+        return new MiembroProyecto { ProyectoId = proyectoId, UsuarioId = usuarioId, Rol = rol };
     }
 
     public void CambiarRol(RolProyecto rol)
     {
-        // TODO (Albert)
-        throw new NotImplementedException("MiembroProyecto.CambiarRol");
+        Rol = rol;
     }
 }

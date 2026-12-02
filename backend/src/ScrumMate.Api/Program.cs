@@ -1,9 +1,16 @@
+using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using ScrumMate.Api.Middleware;
 using ScrumMate.Api.Services;
 using ScrumMate.Application;
 using ScrumMate.Application.Common.Interfaces;
 using ScrumMate.Infrastructure;
+using ScrumMate.Infrastructure.Auth;
+using ScrumMate.Infrastructure.Persistence;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,16 +25,53 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUsuarioActual, UsuarioActual>();
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    // Los enums viajan como texto ("ProductOwner", "EnRevision"), igual que en frontend/src/api/tipos.ts.
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-builder.Services.AddProblemDetails();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "ScrumMate API", Version = "v1" });
 
+    // Botón "Authorize" en Swagger: pegar solo el token, sin la palabra Bearer.
+    var esquema = new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" },
+    };
+    options.AddSecurityDefinition("Bearer", esquema);
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement { [esquema] = Array.Empty<string>() });
+
+    var xml = Path.Combine(AppContext.BaseDirectory, $"{typeof(Program).Assembly.GetName().Name}.xml");
+    if (File.Exists(xml))
+    {
+        options.IncludeXmlComments(xml);
+    }
+});
+
+var jwt = builder.Configuration.GetSection(JwtOptions.Seccion).Get<JwtOptions>() ?? new JwtOptions();
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        // TODO (Albert): options.TokenValidationParameters con Jwt:Secret, Jwt:Issuer y Jwt:Audience.
+        options.MapInboundClaims = false; // conserva "sub", "email" y "name" tal como vienen en el token
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Secret)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1),
+            NameClaimType = "name",
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -41,8 +85,9 @@ builder.Services.AddCors(options => options.AddPolicy("web", policy => policy
 
 var app = builder.Build();
 
-app.UseMiddleware<ManejoErroresMiddleware>();
+// El log de peticiones va primero para registrar el código final (400, 401, 409...) que deja el middleware de errores.
 app.UseSerilogRequestLogging();
+app.UseMiddleware<ManejoErroresMiddleware>();
 
 app.UseSwagger();
 app.UseSwaggerUI();
@@ -55,7 +100,22 @@ app.MapControllers();
 app.MapHealthChecks("/health");
 app.MapHealthChecks("/health/ready");
 
-// TODO (Albert): en Development, aplicar migraciones y ejecutar DbSeeder.SembrarAsync().
+if (app.Environment.IsDevelopment())
+{
+    // En desarrollo se aplican las migraciones pendientes al arrancar.
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    try
+    {
+        await db.Database.MigrateAsync();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "No se pudieron aplicar las migraciones. ¿Está corriendo PostgreSQL? (docker compose up -d db)");
+    }
+
+    // TODO (Albert): ejecutar DbSeeder.SembrarAsync() cuando esté implementado.
+}
 
 app.Run();
 

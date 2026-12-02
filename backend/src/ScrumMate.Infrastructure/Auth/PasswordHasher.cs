@@ -2,17 +2,22 @@ using ScrumMate.Application.Common.Interfaces;
 
 namespace ScrumMate.Infrastructure.Auth;
 
+/// <summary>BCrypt con factor de trabajo 11 (≈ 150 ms por hash).</summary>
 public sealed class PasswordHasher : IPasswordHasher
 {
-    public string Hash(string password)
-    {
-        // TODO (Albert): BCrypt.Net.BCrypt.HashPassword(password, workFactor: 11)
-        throw new NotImplementedException(nameof(Hash));
-    }
+    private const int FactorTrabajo = 11;
+
+    public string Hash(string password) => BCrypt.Net.BCrypt.HashPassword(password, FactorTrabajo);
 
     public bool Verificar(string password, string hash)
     {
-        // TODO (Albert): BCrypt.Net.BCrypt.Verify(password, hash)
-        throw new NotImplementedException(nameof(Verificar));
+        try
+        {
+            return BCrypt.Net.BCrypt.Verify(password, hash);
+        }
+        catch (BCrypt.Net.SaltParseException)
+        {
+            return false;
+        }
     }
 }
