@@ -36,9 +36,9 @@ public class CriterioAceptacion : EntidadBase
             : throw new ArgumentException($"El campo \"{etiqueta}\" no puede superar {TextoMaximo} caracteres.", parametro);
     }
 
+    /// <summary>Usar Historia.MarcarCriterio, que comprueba que la historia no esté terminada.</summary>
     public void MarcarCumplido(bool cumplido)
     {
-        // TODO (Albert): commit 8.
-        throw new NotImplementedException("CriterioAceptacion.MarcarCumplido");
+        Cumplido = cumplido;
     }
 }

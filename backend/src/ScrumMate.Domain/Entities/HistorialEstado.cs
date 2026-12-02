@@ -14,9 +14,31 @@ public class HistorialEstado : EntidadBase
 
     private HistorialEstado() { } // EF Core
 
+    /// <summary>Guarda quién movió la historia, de qué estado a cuál y cuándo (UTC).</summary>
     public static HistorialEstado Registrar(Guid historiaId, EstadoHistoria anterior, EstadoHistoria nuevo, Guid usuarioId)
     {
-        // TODO (Albert)
-        throw new NotImplementedException("HistorialEstado.Registrar");
+        if (historiaId == Guid.Empty)
+        {
+            throw new ArgumentException("La historia es obligatoria.", nameof(historiaId));
+        }
+
+        if (usuarioId == Guid.Empty)
+        {
+            throw new ArgumentException("El usuario es obligatorio.", nameof(usuarioId));
+        }
+
+        if (anterior == nuevo)
+        {
+            throw new ArgumentException("El estado nuevo debe ser distinto del anterior.", nameof(nuevo));
+        }
+
+        return new HistorialEstado
+        {
+            HistoriaId = historiaId,
+            EstadoAnterior = anterior,
+            EstadoNuevo = nuevo,
+            UsuarioId = usuarioId,
+            Fecha = DateTime.UtcNow
+        };
     }
 }

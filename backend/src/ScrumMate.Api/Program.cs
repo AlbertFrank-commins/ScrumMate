@@ -27,6 +27,7 @@ builder.Services.AddScoped<IUsuarioActual, UsuarioActual>();
 
 builder.Services
     .AddControllers()
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = RespuestaModeloInvalido.Crear)
     // Los enums viajan como texto ("ProductOwner", "EnRevision"), igual que en frontend/src/api/tipos.ts.
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();

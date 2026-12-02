@@ -1,24 +1,24 @@
 using FluentValidation;
 using MediatR;
+using ScrumMate.Application.Common.Exceptions;
 using ScrumMate.Application.Common.Interfaces;
 using ScrumMate.Application.Features.Backlog;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Kanban;
 
-/// <summary>Marca un criterio como cumplido o no. Rol: miembro.</summary>
-public sealed record MarcarCriterioCommand(Guid CriterioId, bool Cumplido) : IRequest;
+/// <summary>Marca un criterio como cumplido o no. Rol: miembro. RN-07.</summary>
+public sealed record MarcarCriterioCommand(Guid CriterioId, bool Cumplido) : IRequest<CriterioDto>;
 
 /// <summary>Validaciones de entrada (formato, longitudes, requeridos). Las reglas de negocio van en el dominio.</summary>
 public sealed class MarcarCriterioValidator : AbstractValidator<MarcarCriterioCommand>
 {
     public MarcarCriterioValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.CriterioId).NotEmpty();
     }
 }
 
-public sealed class MarcarCriterioHandler : IRequestHandler<MarcarCriterioCommand>
+public sealed class MarcarCriterioHandler : IRequestHandler<MarcarCriterioCommand, CriterioDto>
 {
     private readonly IHistoriaRepository _historias;
     private readonly IAutorizacionProyecto _autorizacion;
@@ -31,9 +31,16 @@ public sealed class MarcarCriterioHandler : IRequestHandler<MarcarCriterioComman
         _unitOfWork = unitOfWork;
     }
 
-    public Task Handle(MarcarCriterioCommand request, CancellationToken cancellationToken)
+    public async Task<CriterioDto> Handle(MarcarCriterioCommand request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): ObtenerCriterioPorIdAsync y MarcarCumplido.
-        throw new NotImplementedException("MarcarCriterioCommand");
+        var criterio = await _historias.ObtenerCriterioPorIdAsync(request.CriterioId, cancellationToken)
+            ?? throw new NoEncontradoException("Criterio", request.CriterioId);
+
+        var historia = await BacklogComun.ObtenerHistoriaAsync(_historias, criterio.HistoriaId, conCriterios: true, cancellationToken);
+        await _autorizacion.ExigirMiembroAsync(historia.ProyectoId, cancellationToken);
+
+        var marcado = historia.MarcarCriterio(request.CriterioId, request.Cumplido);
+        await _unitOfWork.GuardarCambiosAsync(cancellationToken);
+        return marcado.ADto();
     }
 }
