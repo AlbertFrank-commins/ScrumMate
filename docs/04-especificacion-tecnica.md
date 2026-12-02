@@ -69,6 +69,28 @@
 - Una historia nueva queda al final del backlog, en estado `PorHacer` y sin puntos.
 - El backlog trae todas las historias del proyecto; las que están en un sprint traen su `sprintId`, para que el frontend las agrupe.
 
+### Sprints (implementado)
+
+| Método | Ruta | Rol | Cuerpo | Respuestas |
+| --- | --- | --- | --- | --- |
+| GET | `/api/v1/proyectos/{id}/sprints` | Miembro | — | 200 lista de `SprintDto` (del más antiguo al más reciente) |
+| POST | `/api/v1/proyectos/{id}/sprints` | Scrum Master | `{ nombre, meta?, fechaInicio, fechaFin }` | 201 `{ id }` · 400 · 403 · 409 RN-08 |
+| GET | `/api/v1/sprints/{id}` | Miembro | — | 200 `SprintDto` · 404 |
+| POST | `/api/v1/sprints/{id}/iniciar` | Scrum Master | — | 204 · 403 · 409 RN-01 o si no está planificado |
+| POST | `/api/v1/sprints/{id}/cerrar` | Scrum Master | — | 204 · 403 · 409 RN-06 o si no está activo |
+| POST | `/api/v1/sprints/{id}/historias/{historiaId}` | Scrum Master | — | 204 · 403 · 404 · 409 RN-05 |
+| DELETE | `/api/v1/sprints/{id}/historias/{historiaId}` | Scrum Master | — | 204 · 403 · 409 |
+
+- `SprintDto` = `{ id, nombre, meta, fechaInicio, fechaFin, estado, puntosComprometidos, puntosCompletados }`.
+- Las fechas viajan como `"AAAA-MM-DD"`. Estado: `"Planificado"`, `"Activo"` o `"Cerrado"`.
+- Ciclo de vida: `Planificado` → `Activo` → `Cerrado`. Un sprint cerrado ya no se modifica.
+- RN-08: la fecha de fin es posterior a la de inicio y el sprint dura de 7 a 28 días, contando ambos días.
+- RN-01: si dos personas inician un sprint a la vez, el índice único de la base de datos frena al segundo y la API responde 409 RN-01, no 500.
+- RN-05: para meter una historia en el sprint debe tener puntos. Una historia no puede estar en dos sprints.
+- Se puede quitar una historia de un sprint planificado o activo, salvo que ya esté en `Hecho`. Al quitarla vuelve al backlog como `PorHacer`.
+- Al cerrar, las historias `PorHacer` y `EnProgreso` vuelven al backlog como `PorHacer`; las `Hecho` se quedan en el sprint. Por eso, tras el cierre, `puntosComprometidos` muestra solo lo terminado.
+- Para ver las historias de un sprint, el frontend usa el backlog y filtra por `sprintId`. El tablero Kanban llega en el commit 8.
+
 > TODO (Albert): resto de endpoints a medida que se implementen.
 
 ## Flujo de la IA

@@ -1,11 +1,10 @@
 using FluentValidation;
 using MediatR;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Sprints;
 
-/// <summary>Devuelve una historia al backlog. Rol: Scrum Master.</summary>
+/// <summary>Devuelve una historia al backlog. Rol: Scrum Master (RN-03).</summary>
 public sealed record QuitarHistoriaDeSprintCommand(Guid SprintId, Guid HistoriaId) : IRequest;
 
 /// <summary>Validaciones de entrada (formato, longitudes, requeridos). Las reglas de negocio van en el dominio.</summary>
@@ -13,7 +12,8 @@ public sealed class QuitarHistoriaDeSprintValidator : AbstractValidator<QuitarHi
 {
     public QuitarHistoriaDeSprintValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.SprintId).NotEmpty();
+        RuleFor(x => x.HistoriaId).NotEmpty();
     }
 }
 
@@ -32,9 +32,13 @@ public sealed class QuitarHistoriaDeSprintHandler : IRequestHandler<QuitarHistor
         _unitOfWork = unitOfWork;
     }
 
-    public Task Handle(QuitarHistoriaDeSprintCommand request, CancellationToken cancellationToken)
+    public async Task Handle(QuitarHistoriaDeSprintCommand request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): Sprint.QuitarHistoria.
-        throw new NotImplementedException("QuitarHistoriaDeSprintCommand");
+        var sprint = await SprintsComun.ObtenerSprintAsync(_sprints, request.SprintId, conHistorias: true, cancellationToken);
+        await _autorizacion.ExigirRolAsync(sprint.ProyectoId, SprintsComun.SoloScrumMaster, cancellationToken);
+
+        var historia = await SprintsComun.ObtenerHistoriaDelProyectoAsync(_historias, request.HistoriaId, sprint.ProyectoId, cancellationToken);
+        sprint.QuitarHistoria(historia);
+        await _unitOfWork.GuardarCambiosAsync(cancellationToken);
     }
 }

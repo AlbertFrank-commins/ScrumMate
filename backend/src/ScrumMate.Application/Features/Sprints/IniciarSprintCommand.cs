@@ -1,7 +1,6 @@
 using FluentValidation;
 using MediatR;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Sprints;
 
@@ -13,7 +12,7 @@ public sealed class IniciarSprintValidator : AbstractValidator<IniciarSprintComm
 {
     public IniciarSprintValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.SprintId).NotEmpty();
     }
 }
 
@@ -30,9 +29,15 @@ public sealed class IniciarSprintHandler : IRequestHandler<IniciarSprintCommand>
         _unitOfWork = unitOfWork;
     }
 
-    public Task Handle(IniciarSprintCommand request, CancellationToken cancellationToken)
+    public async Task Handle(IniciarSprintCommand request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): ObtenerActivoAsync para saber si hay otro activo y Sprint.Iniciar.
-        throw new NotImplementedException("IniciarSprintCommand");
+        var sprint = await SprintsComun.ObtenerSprintAsync(_sprints, request.SprintId, conHistorias: false, cancellationToken);
+        await _autorizacion.ExigirRolAsync(sprint.ProyectoId, SprintsComun.SoloScrumMaster, cancellationToken);
+
+        var activo = await _sprints.ObtenerActivoAsync(sprint.ProyectoId, cancellationToken);
+        sprint.Iniciar(existeOtroSprintActivo: activo is not null && activo.Id != sprint.Id);
+
+        // Si otra petición inició un sprint a la vez, el índice único responde con RN-01 (ver UnitOfWork).
+        await _unitOfWork.GuardarCambiosAsync(cancellationToken);
     }
 }

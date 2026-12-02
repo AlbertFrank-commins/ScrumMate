@@ -97,3 +97,33 @@ Authorization: Bearer {{token}}
 ### 15. Detalle de la historia con criterios
 GET {{api}}/historias/{{historiaId}}
 Authorization: Bearer {{token}}
+
+### 16. Crear sprint (solo Scrum Master; RN-08: de 7 a 28 días)
+# Necesitas el token de un Scrum Master: dale ese rol a un miembro (paso 9), inicia sesión con su cuenta (paso 2) y pon su token en @token.
+# @name crearSprint
+POST {{api}}/proyectos/{{proyectoId}}/sprints
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Sprint 1", "meta": "Login y backlog funcionando", "fechaInicio": "2026-12-07", "fechaFin": "2026-12-20" }
+
+### 17. Meter la historia en el sprint (RN-05: debe tener puntos)
+@sprintId = {{crearSprint.response.body.id}}
+POST {{api}}/sprints/{{sprintId}}/historias/{{historiaId}}
+Authorization: Bearer {{token}}
+
+### 18. Sprints del proyecto
+GET {{api}}/proyectos/{{proyectoId}}/sprints
+Authorization: Bearer {{token}}
+
+### 19. Iniciar sprint (RN-01: solo uno activo)
+POST {{api}}/sprints/{{sprintId}}/iniciar
+Authorization: Bearer {{token}}
+
+### 20. Detalle del sprint con puntos
+GET {{api}}/sprints/{{sprintId}}
+Authorization: Bearer {{token}}
+
+### 21. Cerrar sprint (RN-06: sin historias en revisión)
+POST {{api}}/sprints/{{sprintId}}/cerrar
+Authorization: Bearer {{token}}
