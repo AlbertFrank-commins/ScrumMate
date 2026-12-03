@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using ScrumMate.Application.Common.Interfaces;
 using ScrumMate.Application.IA;
 using ScrumMate.Infrastructure.Auth;
@@ -34,7 +35,12 @@ public static class DependencyInjection
         services.AddScoped<IAutorizacionProyecto, AutorizacionProyecto>();
 
         services.Configure<OllamaOptions>(configuration.GetSection(OllamaOptions.Seccion));
-        services.AddHttpClient<ILlmProvider, OllamaProvider>();
+        services.AddHttpClient<ILlmProvider, OllamaProvider>((proveedor, http) =>
+        {
+            var ollama = proveedor.GetRequiredService<IOptions<OllamaOptions>>().Value;
+            http.BaseAddress = new Uri(ollama.BaseUrl.TrimEnd('/') + "/");
+            http.Timeout = TimeSpan.FromSeconds(ollama.TimeoutSegundos);
+        });
         services.AddSingleton<IPromptRepository, FilePromptRepository>();
 
         return services;

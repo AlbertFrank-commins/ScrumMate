@@ -125,6 +125,27 @@
 - `VelocidadDto` = `{ sprintId, sprint, comprometidos, completados }`. Solo incluye sprints cerrados, del más antiguo al más reciente. La velocidad media la calcula el frontend.
 - `ResumenEstadosDto` = `{ porHacer, enProgreso, enRevision, hecho, total }`. Cuenta todas las historias del proyecto, en el backlog y en los sprints.
 
+### Asistente de IA: conexión (implementado)
+
+La IA corre en local con **Ollama** (modelo `qwen2.5:3b` por defecto). Ninguna parte de ScrumMate depende de ella: si Ollama está apagado, todo lo demás sigue funcionando y solo fallan las funciones de IA.
+
+| Método | Ruta | Rol | Respuesta |
+| --- | --- | --- | --- |
+| GET | `/api/v1/ia/estado` | Autenticado | 200 `{ disponible, modelo, mensaje }` |
+| GET | `/health` | Público | 200 si la API está viva (no revisa dependencias) |
+| GET | `/health/ready` | Público | 200 con `{ estado, dependencias }`. Si Ollama no responde: `Degraded`, sigue siendo 200 |
+
+- `ia/estado` sirve para que el frontend active o desactive los botones de IA y muestre el `mensaje` (por ejemplo, "el modelo no está descargado").
+- Errores de las funciones de IA (commit 11):
+  - **503** "El asistente de IA no está disponible.": Ollama apagado, modelo sin descargar o más de `Ollama:TimeoutSegundos` (120 s) sin respuesta.
+  - **502** "El asistente de IA respondió algo que no se pudo usar.": el modelo no devolvió el JSON esperado.
+- Configuración (`appsettings.json` o variables de entorno): `Ollama__BaseUrl`, `Ollama__Model`, `Ollama__TimeoutSegundos`, `Ollama__RutaPrompts`.
+
+**Piezas:**
+- `OllamaProvider` llama a `POST /api/chat`: con `format: "json"` cuando se espera JSON, y con `stream: true` para el chat (lee NDJSON línea a línea).
+- `FilePromptRepository` lee `prompts/<nombre>.vN.md`, quita la cabecera `---` y reemplaza `{{variable}}`. Si falta una variable, falla en lugar de enviar el prompt incompleto. Una prueba unitaria comprueba que las 5 plantillas reales usan exactamente las variables que declaran.
+- `LlmRespuestaValidator` acepta JSON envuelto en ```` ```json ```` o con texto alrededor y no distingue mayúsculas en los campos. Exige que los textos obligatorios no vengan vacíos y que las listas existan; el error indica el campo, por ejemplo `criterios[1].cuando`.
+
 ### Errores de formato (400)
 
 Si el cuerpo no se puede leer (JSON mal formado, un enum que no existe como `"Volando"`, una fecha imposible o un cuerpo vacío), la API responde 400 con el mismo formato y en español:
