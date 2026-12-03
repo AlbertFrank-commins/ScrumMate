@@ -166,3 +166,10 @@ Authorization: Bearer {{token}}
 ### 28. Historias del proyecto por estado
 GET {{api}}/proyectos/{{proyectoId}}/resumen-estados
 Authorization: Bearer {{token}}
+
+### 29. Estado del asistente de IA (¿Ollama encendido y modelo descargado?)
+GET {{api}}/ia/estado
+Authorization: Bearer {{token}}
+
+### 30. Salud de la API y sus dependencias (sin token)
+GET http://localhost:5080/health/ready

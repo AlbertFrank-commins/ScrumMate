@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -10,6 +11,7 @@ using ScrumMate.Application;
 using ScrumMate.Application.Common.Interfaces;
 using ScrumMate.Infrastructure;
 using ScrumMate.Infrastructure.Auth;
+using ScrumMate.Infrastructure.IA;
 using ScrumMate.Infrastructure.Persistence;
 using Serilog;
 
@@ -76,8 +78,10 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-// TODO (Albert): agregar chequeo de PostgreSQL y Ollama a /health/ready.
-builder.Services.AddHealthChecks();
+// /health: la API está viva (sin dependencias). /health/ready: además revisa Ollama.
+// TODO (Albert, commit 12): chequeo de PostgreSQL en /health/ready.
+builder.Services.AddHealthChecks()
+    .AddCheck<OllamaHealthCheck>("ollama", tags: ["ready"]);
 
 builder.Services.AddCors(options => options.AddPolicy("web", policy => policy
     .WithOrigins(builder.Configuration["Cors:Origen"] ?? "http://localhost:5173")
@@ -98,8 +102,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHealthChecks("/health");
-app.MapHealthChecks("/health/ready");
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = chequeo => chequeo.Tags.Contains("ready"),
+    ResponseWriter = RespuestaSalud.EscribirAsync,
+});
 
 if (app.Environment.IsDevelopment())
 {
