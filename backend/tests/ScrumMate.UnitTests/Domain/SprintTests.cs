@@ -189,6 +189,8 @@ public class SprintTests
         enProgreso.Estado.Should().Be(EstadoHistoria.PorHacer);
         porHacer.SprintId.Should().BeNull();
         sprint.PuntosCompletados().Should().Be(5);
+        sprint.PuntosComprometidosAlCierre.Should().Be(10);
+        sprint.PuntosComprometidos().Should().Be(10);
     }
 
     [Fact]

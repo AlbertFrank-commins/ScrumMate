@@ -338,6 +338,10 @@ namespace ScrumMate.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("proyecto_id");
 
+                    b.Property<int?>("PuntosComprometidosAlCierre")
+                        .HasColumnType("integer")
+                        .HasColumnName("puntos_comprometidos_al_cierre");
+
                     b.HasKey("Id")
                         .HasName("pk_sprints");
 
@@ -349,6 +353,8 @@ namespace ScrumMate.Infrastructure.Persistence.Migrations
                     b.ToTable("sprints", null, t =>
                         {
                             t.HasCheckConstraint("ck_sprints_fechas", "fecha_fin > fecha_inicio");
+
+                            t.HasCheckConstraint("ck_sprints_puntos_al_cierre", "puntos_comprometidos_al_cierre IS NULL OR puntos_comprometidos_al_cierre >= 0");
                         });
                 });
 
