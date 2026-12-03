@@ -24,6 +24,12 @@ public class Sprint : EntidadBase
     public DateOnly FechaFin { get; private set; }
     public EstadoSprint Estado { get; private set; } = EstadoSprint.Planificado;
 
+    /// <summary>
+    /// Puntos que había en el sprint justo antes de cerrarlo. Se guardan porque al cerrar
+    /// las historias sin terminar vuelven al backlog y ya no se pueden sumar.
+    /// </summary>
+    public int? PuntosComprometidosAlCierre { get; private set; }
+
     public IReadOnlyCollection<Historia> Historias => _historias;
 
     private Sprint() { } // EF Core
@@ -112,6 +118,8 @@ public class Sprint : EntidadBase
                 $"Hay {enRevision} historia(s) en revisión. Apruébalas o devuélvelas antes de cerrar el sprint.");
         }
 
+        PuntosComprometidosAlCierre = PuntosComprometidos();
+
         foreach (var pendiente in _historias.Where(h => h.Estado != EstadoHistoria.Hecho).ToList())
         {
             pendiente.DevolverABacklog();
@@ -166,7 +174,8 @@ public class Sprint : EntidadBase
         _historias.Remove(historia);
     }
 
-    public int PuntosComprometidos() => _historias.Sum(h => h.Puntos ?? 0);
+    /// <summary>Puntos de las historias del sprint; si está cerrado, los que había al cerrarlo.</summary>
+    public int PuntosComprometidos() => PuntosComprometidosAlCierre ?? _historias.Sum(h => h.Puntos ?? 0);
 
     public int PuntosCompletados() => _historias.Where(h => h.Estado == EstadoHistoria.Hecho).Sum(h => h.Puntos ?? 0);
 

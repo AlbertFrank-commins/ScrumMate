@@ -154,3 +154,15 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "usuarioId": null }
+
+### 26. Burndown del sprint (puntos restantes por día contra la línea ideal)
+GET {{api}}/sprints/{{sprintId}}/burndown
+Authorization: Bearer {{token}}
+
+### 27. Velocidad del proyecto (solo sprints cerrados)
+GET {{api}}/proyectos/{{proyectoId}}/velocidad
+Authorization: Bearer {{token}}
+
+### 28. Historias del proyecto por estado
+GET {{api}}/proyectos/{{proyectoId}}/resumen-estados
+Authorization: Bearer {{token}}

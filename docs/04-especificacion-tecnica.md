@@ -88,7 +88,7 @@
 - RN-01: si dos personas inician un sprint a la vez, el índice único de la base de datos frena al segundo y la API responde 409 RN-01, no 500.
 - RN-05: para meter una historia en el sprint debe tener puntos. Una historia no puede estar en dos sprints.
 - Se puede quitar una historia de un sprint planificado o activo, salvo que ya esté en `Hecho`. Al quitarla vuelve al backlog como `PorHacer`.
-- Al cerrar, las historias `PorHacer` y `EnProgreso` vuelven al backlog como `PorHacer`; las `Hecho` se quedan en el sprint. Por eso, tras el cierre, `puntosComprometidos` muestra solo lo terminado.
+- Al cerrar, las historias `PorHacer` y `EnProgreso` vuelven al backlog como `PorHacer`; las `Hecho` se quedan en el sprint. Los puntos que había justo antes de cerrar se guardan en `sprints.puntos_comprometidos_al_cierre`, así que `puntosComprometidos` de un sprint cerrado sigue mostrando todo lo comprometido.
 - Para ver las historias de un sprint, el frontend usa el backlog y filtra por `sprintId`, o el tablero Kanban.
 
 ### Tablero Kanban (implementado)
@@ -105,6 +105,25 @@
 - Entre `PorHacer`, `EnProgreso` y `EnRevision` se mueve libremente. A `Hecho` solo se llega desde `EnRevision` y con todos los criterios cumplidos (RN-07). Desde `Hecho` se puede reabrir.
 - Cada cambio de estado guarda una fila en `historial_estados` (estado anterior, nuevo, usuario y fecha UTC). Es la base del burndown (commit 9). Mover a la misma columna no guarda nada.
 - En una historia en `Hecho` no se desmarcan criterios: primero hay que reabrirla.
+
+### Reportes (implementado)
+
+| Método | Ruta | Rol | Respuestas |
+| --- | --- | --- | --- |
+| GET | `/api/v1/sprints/{id}/burndown` | Miembro | 200 `BurndownDto` · 403 · 404 |
+| GET | `/api/v1/proyectos/{id}/velocidad` | Miembro | 200 lista de `VelocidadDto` · 403 |
+| GET | `/api/v1/proyectos/{id}/resumen-estados` | Miembro | 200 `ResumenEstadosDto` · 403 |
+
+- `BurndownDto` = `{ sprintId, estado, puntosTotales, puntos: [{ fecha, puntosRestantes, puntosIdeales }] }`. Trae un punto por día, desde `fechaInicio` hasta `fechaFin`.
+  - `puntosTotales`: puntos comprometidos del sprint (los guardados al cierre, si está cerrado).
+  - `puntosIdeales`: línea recta desde el total hasta 0, con 2 decimales.
+  - `puntosRestantes`: total − puntos de las historias que al final de ese día estaban en `Hecho`. Sale de `historial_estados`, así que una historia reabierta vuelve a sumar.
+  - Es `null` en los días que aún no han llegado y en todo un sprint planificado: el frontend no dibuja esos puntos.
+  - El último día refleja el estado final, aunque el sprint se haya cerrado después de su fecha de fin.
+  - Los días se cuentan en UTC, igual que el historial.
+  - Limitación: una historia que entra al sprint ya empezado cuenta en el total desde el primer día.
+- `VelocidadDto` = `{ sprintId, sprint, comprometidos, completados }`. Solo incluye sprints cerrados, del más antiguo al más reciente. La velocidad media la calcula el frontend.
+- `ResumenEstadosDto` = `{ porHacer, enProgreso, enRevision, hecho, total }`. Cuenta todas las historias del proyecto, en el backlog y en los sprints.
 
 ### Errores de formato (400)
 

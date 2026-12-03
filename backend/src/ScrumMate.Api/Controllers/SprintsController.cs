@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ScrumMate.Application.Features.Kanban;
+using ScrumMate.Application.Features.Reportes;
 using ScrumMate.Application.Features.Sprints;
 
 namespace ScrumMate.Api.Controllers;
@@ -87,11 +88,13 @@ public sealed class SprintsController : ControllerBase
         return Ok(await _mediator.Send(new ObtenerTableroQuery(id), ct));
     }
 
-    /// <summary>ObtenerBurndownQuery.</summary>
+    /// <summary>Burndown: puntos restantes por día contra la línea ideal. Rol: miembro.</summary>
     [HttpGet("{id:guid}/burndown")]
-    public Task<IActionResult> ObtenerBurndown(Guid id, CancellationToken ct)
+    [ProducesResponseType<BurndownDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ObtenerBurndown(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(ObtenerBurndown));
+        return Ok(await _mediator.Send(new ObtenerBurndownQuery(id), ct));
     }
 }
