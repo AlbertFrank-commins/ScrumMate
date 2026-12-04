@@ -3,9 +3,9 @@ kind: Kustomization
 resources:
   - ../../base
 images:
-  - name: ghcr.io/ORGANIZACION/scrummate-api
+  - name: ghcr.io/albertfrank-commins/scrummate-api
     newTag: develop
-  - name: ghcr.io/ORGANIZACION/scrummate-web
+  - name: ghcr.io/albertfrank-commins/scrummate-web
     newTag: develop
 replicas:
   - name: api

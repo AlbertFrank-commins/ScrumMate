@@ -12,7 +12,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: ghcr.io/ORGANIZACION/scrummate-api:develop # TODO (Ezequiel): organización real
+          image: ghcr.io/albertfrank-commins/scrummate-api:develop
           ports:
             - containerPort: 8080
           envFrom:

@@ -12,7 +12,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: ghcr.io/ORGANIZACION/scrummate-web:develop # TODO (Ezequiel): organización real
+          image: ghcr.io/albertfrank-commins/scrummate-web:develop
           ports:
             - containerPort: 80
           resources:
