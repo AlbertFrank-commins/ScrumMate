@@ -127,3 +127,49 @@ Authorization: Bearer {{token}}
 ### 21. Cerrar sprint (RN-06: sin historias en revisión)
 POST {{api}}/sprints/{{sprintId}}/cerrar
 Authorization: Bearer {{token}}
+
+### 22. Tablero Kanban del sprint (4 columnas)
+GET {{api}}/sprints/{{sprintId}}/tablero
+Authorization: Bearer {{token}}
+
+### 23. Mover la historia de columna (PorHacer, EnProgreso, EnRevision, Hecho)
+# RN-07: a Hecho solo desde EnRevision y con todos los criterios cumplidos.
+# El sprint debe estar activo: ejecuta los pasos 22 a 25 después del 19 y antes de cerrar (paso 21).
+PATCH {{api}}/historias/{{historiaId}}/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nuevoEstado": "EnProgreso" }
+
+### 24. Marcar un criterio como cumplido (reemplaza el id del criterio; sale en el paso 15)
+PATCH {{api}}/criterios/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "cumplido": true }
+
+### 25. Asignar la historia a un miembro (usuarioId: null para quitarla)
+PATCH {{api}}/historias/{{historiaId}}/asignacion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "usuarioId": null }
+
+### 26. Burndown del sprint (puntos restantes por día contra la línea ideal)
+GET {{api}}/sprints/{{sprintId}}/burndown
+Authorization: Bearer {{token}}
+
+### 27. Velocidad del proyecto (solo sprints cerrados)
+GET {{api}}/proyectos/{{proyectoId}}/velocidad
+Authorization: Bearer {{token}}
+
+### 28. Historias del proyecto por estado
+GET {{api}}/proyectos/{{proyectoId}}/resumen-estados
+Authorization: Bearer {{token}}
+
+### 29. Estado del asistente de IA (¿Ollama encendido y modelo descargado?)
+GET {{api}}/ia/estado
+Authorization: Bearer {{token}}
+
+### 30. Salud de la API y sus dependencias (sin token)
+GET http://localhost:5080/health/ready

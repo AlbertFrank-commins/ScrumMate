@@ -101,18 +101,142 @@ public class HistoriaTests
         accion.Should().Throw<ArgumentOutOfRangeException>();
     }
 
-    [Fact(Skip = "Pendiente: RN-07 (commit 8)")]
+    private static readonly Guid Usuario = Guid.NewGuid();
+
+    private static Historia EnSprint(int puntos = 3)
+    {
+        var historia = Nueva();
+        historia.Estimar(puntos);
+        historia.MoverASprint(Guid.NewGuid());
+        return historia;
+    }
+
+    [Fact]
+    public void MoverASprint_SinPuntos_LanzaRN05()
+    {
+        var accion = () => Nueva().MoverASprint(Guid.NewGuid());
+
+        accion.Should().Throw<ReglaNegocioException>().Which.Codigo.Should().Be(ReglasNegocio.HistoriaSinPuntosNoEntra);
+    }
+
+    [Fact]
+    public void CambiarEstado_EnElBacklog_Lanza()
+    {
+        var accion = () => Nueva().CambiarEstado(EstadoHistoria.EnProgreso, Usuario);
+
+        accion.Should().Throw<ReglaNegocioException>().Which.Codigo.Should().Be("HISTORIA-SIN-SPRINT");
+    }
+
+    [Fact]
     public void CambiarEstado_AHechoDesdePorHacer_LanzaRN07()
     {
+        var historia = EnSprint();
+
+        var accion = () => historia.CambiarEstado(EstadoHistoria.Hecho, Usuario);
+
+        accion.Should().Throw<ReglaNegocioException>().Which.Codigo.Should().Be(ReglasNegocio.HechoDesdeRevisionConCriterios);
+        historia.Estado.Should().Be(EstadoHistoria.PorHacer);
+        historia.Historial.Should().BeEmpty();
     }
 
-    [Fact(Skip = "Pendiente: RN-07 (commit 8)")]
+    [Fact]
     public void CambiarEstado_AHechoConCriteriosPendientes_LanzaRN07()
     {
+        var historia = EnSprint();
+        historia.AgregarCriterio("dado", "cuando", "entonces");
+        historia.CambiarEstado(EstadoHistoria.EnRevision, Usuario);
+
+        var accion = () => historia.CambiarEstado(EstadoHistoria.Hecho, Usuario);
+
+        accion.Should().Throw<ReglaNegocioException>().Which.Codigo.Should().Be(ReglasNegocio.HechoDesdeRevisionConCriterios);
+        historia.Estado.Should().Be(EstadoHistoria.EnRevision);
     }
 
-    [Fact(Skip = "Pendiente: historial (commit 8)")]
+    [Fact]
+    public void CambiarEstado_AHechoConCriteriosCumplidos_Funciona()
+    {
+        var historia = EnSprint();
+        var criterio = historia.AgregarCriterio("dado", "cuando", "entonces");
+        historia.CambiarEstado(EstadoHistoria.EnRevision, Usuario);
+        historia.MarcarCriterio(criterio.Id, true);
+
+        historia.CambiarEstado(EstadoHistoria.Hecho, Usuario);
+
+        historia.Estado.Should().Be(EstadoHistoria.Hecho);
+    }
+
+    [Fact]
     public void CambiarEstado_RegistraHistorial()
     {
+        var historia = EnSprint();
+
+        historia.CambiarEstado(EstadoHistoria.EnProgreso, Usuario);
+        historia.CambiarEstado(EstadoHistoria.EnRevision, Usuario);
+
+        historia.Historial.Should().HaveCount(2);
+        var ultimo = historia.Historial.Last();
+        ultimo.HistoriaId.Should().Be(historia.Id);
+        ultimo.EstadoAnterior.Should().Be(EstadoHistoria.EnProgreso);
+        ultimo.EstadoNuevo.Should().Be(EstadoHistoria.EnRevision);
+        ultimo.UsuarioId.Should().Be(Usuario);
+        ultimo.Fecha.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
+    public void CambiarEstado_MismoEstado_NoRegistraNada()
+    {
+        var historia = EnSprint();
+
+        historia.CambiarEstado(EstadoHistoria.PorHacer, Usuario);
+
+        historia.Historial.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void CambiarEstado_ReabrirDesdeHecho_EstaPermitido()
+    {
+        var historia = EnSprint();
+        historia.CambiarEstado(EstadoHistoria.EnRevision, Usuario);
+        historia.CambiarEstado(EstadoHistoria.Hecho, Usuario);
+
+        historia.CambiarEstado(EstadoHistoria.EnProgreso, Usuario);
+
+        historia.Estado.Should().Be(EstadoHistoria.EnProgreso);
+        historia.Historial.Should().HaveCount(3);
+    }
+
+    [Fact]
+    public void MarcarCriterio_DesmarcarEnHecho_LanzaRN07()
+    {
+        var historia = EnSprint();
+        var criterio = historia.AgregarCriterio("dado", "cuando", "entonces");
+        historia.MarcarCriterio(criterio.Id, true);
+        historia.CambiarEstado(EstadoHistoria.EnRevision, Usuario);
+        historia.CambiarEstado(EstadoHistoria.Hecho, Usuario);
+
+        var accion = () => historia.MarcarCriterio(criterio.Id, false);
+
+        accion.Should().Throw<ReglaNegocioException>().Which.Codigo.Should().Be(ReglasNegocio.HechoDesdeRevisionConCriterios);
+        criterio.Cumplido.Should().BeTrue();
+    }
+
+    [Fact]
+    public void MarcarCriterio_DeOtraHistoria_Lanza()
+    {
+        var accion = () => EnSprint().MarcarCriterio(Guid.NewGuid(), true);
+
+        accion.Should().Throw<ReglaNegocioException>().Which.Codigo.Should().Be("CRITERIO-NO-EXISTE");
+    }
+
+    [Fact]
+    public void AsignarA_AsignaYQuita()
+    {
+        var historia = Nueva();
+
+        historia.AsignarA(Usuario);
+        historia.AsignadoAId.Should().Be(Usuario);
+
+        historia.AsignarA(null);
+        historia.AsignadoAId.Should().BeNull();
     }
 }

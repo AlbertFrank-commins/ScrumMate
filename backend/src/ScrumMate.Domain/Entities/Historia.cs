@@ -84,19 +84,76 @@ public class Historia : EntidadBase
     }
 
     /// <summary>
+    /// Mueve la historia de columna en el tablero y lo registra en el historial (base del burndown).
     /// RN-07: solo pasa a Hecho desde EnRevision y con todos los criterios cumplidos.
-    /// Registra el cambio en el historial (base del burndown).
+    /// Requiere los criterios cargados. Si el estado no cambia, no hace nada.
     /// </summary>
     public void CambiarEstado(EstadoHistoria nuevoEstado, Guid usuarioId)
     {
-        // TODO (Albert): commit 8.
-        throw new NotImplementedException("Historia.CambiarEstado");
+        if (!Enum.IsDefined(nuevoEstado))
+        {
+            throw new ArgumentException("El estado no es válido.", nameof(nuevoEstado));
+        }
+
+        if (SprintId is null)
+        {
+            throw new ReglaNegocioException("HISTORIA-SIN-SPRINT",
+                "La historia está en el backlog. Agrégala a un sprint para moverla en el tablero.");
+        }
+
+        if (nuevoEstado == Estado)
+        {
+            return;
+        }
+
+        if (nuevoEstado == EstadoHistoria.Hecho)
+        {
+            if (Estado != EstadoHistoria.EnRevision)
+            {
+                throw new ReglaNegocioException(ReglasNegocio.HechoDesdeRevisionConCriterios,
+                    "Una historia solo pasa a Hecho desde En revisión.");
+            }
+
+            var pendientes = _criterios.Count(c => !c.Cumplido);
+            if (pendientes > 0)
+            {
+                throw new ReglaNegocioException(ReglasNegocio.HechoDesdeRevisionConCriterios,
+                    $"Faltan {pendientes} criterio(s) de aceptación por cumplir.");
+            }
+        }
+
+        _historial.Add(HistorialEstado.Registrar(Id, Estado, nuevoEstado, usuarioId));
+        Estado = nuevoEstado;
     }
 
+    /// <summary>Asigna un responsable o lo quita con null. Que sea miembro lo comprueba el caso de uso.</summary>
     public void AsignarA(Guid? usuarioId)
     {
-        // TODO (Albert): commit 8.
-        throw new NotImplementedException("Historia.AsignarA");
+        if (usuarioId == Guid.Empty)
+        {
+            throw new ArgumentException("El usuario no es válido.", nameof(usuarioId));
+        }
+
+        AsignadoAId = usuarioId;
+    }
+
+    /// <summary>
+    /// Marca o desmarca un criterio. Una historia en Hecho no puede perder criterios cumplidos (RN-07):
+    /// primero hay que reabrirla. Requiere los criterios cargados.
+    /// </summary>
+    public CriterioAceptacion MarcarCriterio(Guid criterioId, bool cumplido)
+    {
+        var criterio = _criterios.FirstOrDefault(c => c.Id == criterioId)
+            ?? throw new ReglaNegocioException("CRITERIO-NO-EXISTE", "El criterio no pertenece a esta historia.");
+
+        if (!cumplido && Estado == EstadoHistoria.Hecho)
+        {
+            throw new ReglaNegocioException(ReglasNegocio.HechoDesdeRevisionConCriterios,
+                "La historia está en Hecho. Muévela a otra columna antes de desmarcar un criterio.");
+        }
+
+        criterio.MarcarCumplido(cumplido);
+        return criterio;
     }
 
     public CriterioAceptacion AgregarCriterio(string dado, string cuando, string entonces)

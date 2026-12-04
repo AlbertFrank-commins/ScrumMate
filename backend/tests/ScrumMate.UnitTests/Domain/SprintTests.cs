@@ -19,8 +19,16 @@ public class SprintTests
         return historia;
     }
 
-    private static void PonerEstado(Historia historia, EstadoHistoria estado) =>
-        typeof(Historia).GetProperty(nameof(Historia.Estado))!.SetValue(historia, estado);
+    private static void PonerEstado(Historia historia, EstadoHistoria estado)
+    {
+        var usuario = Guid.NewGuid();
+        if (estado == EstadoHistoria.Hecho)
+        {
+            historia.CambiarEstado(EstadoHistoria.EnRevision, usuario);
+        }
+
+        historia.CambiarEstado(estado, usuario);
+    }
 
     [Fact]
     public void Crear_DatosValidos_QuedaPlanificado()
@@ -181,6 +189,8 @@ public class SprintTests
         enProgreso.Estado.Should().Be(EstadoHistoria.PorHacer);
         porHacer.SprintId.Should().BeNull();
         sprint.PuntosCompletados().Should().Be(5);
+        sprint.PuntosComprometidosAlCierre.Should().Be(10);
+        sprint.PuntosComprometidos().Should().Be(10);
     }
 
     [Fact]

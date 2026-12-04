@@ -9,7 +9,8 @@ namespace ScrumMate.Api.Middleware;
 /// Convierte excepciones en respuestas ProblemDetails (application/problem+json):
 /// ValidationException y ArgumentException → 400, CredencialesInvalidasException → 401,
 /// ProhibidoException → 403, NoEncontradoException → 404, ConflictoException y ReglaNegocioException → 409,
-/// NotImplementedException → 501 (métodos aún vacíos), cualquier otra → 500.
+/// NotImplementedException → 501 (métodos aún vacíos), RespuestaIaInvalidaException → 502,
+/// IaNoDisponibleException → 503, cualquier otra → 500.
 /// </summary>
 public sealed class ManejoErroresMiddleware
 {
@@ -31,7 +32,12 @@ public sealed class ManejoErroresMiddleware
         catch (Exception ex) when (!context.Response.HasStarted)
         {
             var problema = Convertir(ex, context);
-            if (problema.Status >= 500)
+            if (problema.Status is StatusCodes.Status502BadGateway or StatusCodes.Status503ServiceUnavailable)
+            {
+                // La IA es opcional: se avisa en el log sin tratarlo como un fallo de la API.
+                _logger.LogWarning("IA sin respuesta válida en {Ruta}: {Motivo}", context.Request.Path, ex.Message);
+            }
+            else if (problema.Status >= 500)
             {
                 _logger.LogError(ex, "Error no controlado en {Ruta}", context.Request.Path);
             }
@@ -60,6 +66,9 @@ public sealed class ManejoErroresMiddleware
             NoEncontradoException n => Crear(StatusCodes.Status404NotFound, "No encontrado.", n.Message),
             ConflictoException c => Crear(StatusCodes.Status409Conflict, c.Message),
             ReglaNegocioException r => Crear(StatusCodes.Status409Conflict, r.Message, $"Regla {r.Codigo}"),
+            RespuestaIaInvalidaException ia => Crear(StatusCodes.Status502BadGateway,
+                "El asistente de IA respondió algo que no se pudo usar. Inténtalo de nuevo.", ia.Message),
+            IaNoDisponibleException ia => Crear(StatusCodes.Status503ServiceUnavailable, "El asistente de IA no está disponible.", ia.Message),
             NotImplementedException => Crear(StatusCodes.Status501NotImplemented, "Esta funcionalidad todavía no está implementada.", ex.Message),
             _ => Crear(StatusCodes.Status500InternalServerError, "Ocurrió un error inesperado."),
         };

@@ -13,6 +13,9 @@ public sealed class FakeLlmProvider : ILlmProvider
         throw new NotImplementedException(nameof(GenerarAsync));
     }
 
+    public Task<EstadoLlm> ComprobarAsync(CancellationToken ct = default) =>
+        Task.FromResult(new EstadoLlm(true, Modelo, "Modelo falso para pruebas."));
+
     public IAsyncEnumerable<string> GenerarStreamAsync(LlmPeticion peticion, CancellationToken ct = default)
     {
         // TODO (Albert)

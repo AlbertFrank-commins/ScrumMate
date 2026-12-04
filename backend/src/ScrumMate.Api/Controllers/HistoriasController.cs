@@ -59,20 +59,26 @@ public sealed class HistoriasController : ControllerBase
         return Ok(await _mediator.Send(comando with { HistoriaId = id }, ct));
     }
 
-    /// <summary>CambiarEstadoHistoriaCommand (RN-07).</summary>
+    /// <summary>Mueve la historia de columna en el tablero del sprint activo. Rol: miembro.</summary>
+    /// <response code="409">RN-07: a Hecho solo desde En revisión y con todos los criterios cumplidos; o la historia no está en un sprint activo.</response>
     [HttpPatch("{id:guid}/estado")]
-    public Task<IActionResult> CambiarEstado(Guid id, [FromBody] CambiarEstadoHistoriaCommand comando, CancellationToken ct)
+    [ProducesResponseType<HistoriaDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> CambiarEstado(Guid id, [FromBody] CambiarEstadoHistoriaCommand comando, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(CambiarEstado));
+        return Ok(await _mediator.Send(comando with { HistoriaId = id }, ct));
     }
 
-    /// <summary>AsignarHistoriaCommand.</summary>
+    /// <summary>Asigna un responsable del proyecto, o lo quita con <c>usuarioId: null</c>. Rol: miembro.</summary>
+    /// <response code="409">El usuario no es miembro del proyecto.</response>
     [HttpPatch("{id:guid}/asignacion")]
-    public Task<IActionResult> Asignar(Guid id, [FromBody] AsignarHistoriaCommand comando, CancellationToken ct)
+    [ProducesResponseType<HistoriaDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Asignar(Guid id, [FromBody] AsignarHistoriaCommand comando, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(Asignar));
+        return Ok(await _mediator.Send(comando with { HistoriaId = id }, ct));
     }
 
     /// <summary>Agrega un criterio Dado / Cuando / Entonces. Rol: Product Owner.</summary>

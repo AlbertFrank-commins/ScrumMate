@@ -9,6 +9,7 @@ namespace ScrumMate.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/v1")]
+[Produces("application/json")]
 public sealed class IaController : ControllerBase
 {
     private readonly ISender _mediator;
@@ -16,6 +17,14 @@ public sealed class IaController : ControllerBase
     public IaController(ISender mediator)
     {
         _mediator = mediator;
+    }
+
+    /// <summary>Estado del asistente de IA: si Ollama responde y el modelo está descargado.</summary>
+    [HttpGet("ia/estado")]
+    [ProducesResponseType<EstadoIaDto>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ObtenerEstado(CancellationToken ct)
+    {
+        return Ok(await _mediator.Send(new ObtenerEstadoIaQuery(), ct));
     }
 
     /// <summary>GenerarHistoriasCommand. Rol: PO.</summary>

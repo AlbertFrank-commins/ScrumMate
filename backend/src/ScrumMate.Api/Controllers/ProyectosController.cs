@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ScrumMate.Application.Features.Backlog;
 using ScrumMate.Application.Features.Proyectos;
+using ScrumMate.Application.Features.Reportes;
 using ScrumMate.Application.Features.Sprints;
 
 namespace ScrumMate.Api.Controllers;
@@ -186,19 +187,21 @@ public sealed class ProyectosController : ControllerBase
         return Created($"/api/v1/sprints/{sprintId}", new { id = sprintId });
     }
 
-    /// <summary>ObtenerVelocidadQuery. Rol: miembro.</summary>
+    /// <summary>Velocidad: puntos comprometidos y completados de cada sprint cerrado. Rol: miembro.</summary>
     [HttpGet("{id:guid}/velocidad")]
-    public Task<IActionResult> ObtenerVelocidad(Guid id, CancellationToken ct)
+    [ProducesResponseType<IReadOnlyList<VelocidadDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> ObtenerVelocidad(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(ObtenerVelocidad));
+        return Ok(await _mediator.Send(new ObtenerVelocidadQuery(id), ct));
     }
 
-    /// <summary>ObtenerResumenEstadosQuery. Rol: miembro.</summary>
+    /// <summary>Cantidad de historias del proyecto por estado. Rol: miembro.</summary>
     [HttpGet("{id:guid}/resumen-estados")]
-    public Task<IActionResult> ObtenerResumenEstados(Guid id, CancellationToken ct)
+    [ProducesResponseType<ResumenEstadosDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> ObtenerResumenEstados(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(ObtenerResumenEstados));
+        return Ok(await _mediator.Send(new ObtenerResumenEstadosQuery(id), ct));
     }
 }

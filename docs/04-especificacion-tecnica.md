@@ -88,8 +88,71 @@
 - RN-01: si dos personas inician un sprint a la vez, el índice único de la base de datos frena al segundo y la API responde 409 RN-01, no 500.
 - RN-05: para meter una historia en el sprint debe tener puntos. Una historia no puede estar en dos sprints.
 - Se puede quitar una historia de un sprint planificado o activo, salvo que ya esté en `Hecho`. Al quitarla vuelve al backlog como `PorHacer`.
-- Al cerrar, las historias `PorHacer` y `EnProgreso` vuelven al backlog como `PorHacer`; las `Hecho` se quedan en el sprint. Por eso, tras el cierre, `puntosComprometidos` muestra solo lo terminado.
-- Para ver las historias de un sprint, el frontend usa el backlog y filtra por `sprintId`. El tablero Kanban llega en el commit 8.
+- Al cerrar, las historias `PorHacer` y `EnProgreso` vuelven al backlog como `PorHacer`; las `Hecho` se quedan en el sprint. Los puntos que había justo antes de cerrar se guardan en `sprints.puntos_comprometidos_al_cierre`, así que `puntosComprometidos` de un sprint cerrado sigue mostrando todo lo comprometido.
+- Para ver las historias de un sprint, el frontend usa el backlog y filtra por `sprintId`, o el tablero Kanban.
+
+### Tablero Kanban (implementado)
+
+| Método | Ruta | Rol | Cuerpo | Respuestas |
+| --- | --- | --- | --- | --- |
+| GET | `/api/v1/sprints/{id}/tablero` | Miembro | — | 200 `TableroDto` · 403 · 404 |
+| PATCH | `/api/v1/historias/{id}/estado` | Miembro | `{ nuevoEstado }` | 200 `HistoriaDto` · 400 · 403 · 409 RN-07 |
+| PATCH | `/api/v1/historias/{id}/asignacion` | Miembro | `{ usuarioId }` (o `null` para quitar) | 200 `HistoriaDto` · 403 · 409 si no es miembro |
+| PATCH | `/api/v1/criterios/{id}` | Miembro | `{ cumplido }` | 200 `CriterioDto` · 403 · 404 · 409 RN-07 |
+
+- `TableroDto` = `{ sprintId, columnas: [{ estado, puntos, historias: [HistoriaDto] }] }`. Siempre trae 4 columnas en este orden: `PorHacer`, `EnProgreso`, `EnRevision`, `Hecho`. Dentro de cada columna, las historias van en el orden del backlog.
+- Solo se mueven historias que están en un sprint **activo** (409 `HISTORIA-SIN-SPRINT` o `SPRINT-NO-ACTIVO`).
+- Entre `PorHacer`, `EnProgreso` y `EnRevision` se mueve libremente. A `Hecho` solo se llega desde `EnRevision` y con todos los criterios cumplidos (RN-07). Desde `Hecho` se puede reabrir.
+- Cada cambio de estado guarda una fila en `historial_estados` (estado anterior, nuevo, usuario y fecha UTC). Es la base del burndown (commit 9). Mover a la misma columna no guarda nada.
+- En una historia en `Hecho` no se desmarcan criterios: primero hay que reabrirla.
+
+### Reportes (implementado)
+
+| Método | Ruta | Rol | Respuestas |
+| --- | --- | --- | --- |
+| GET | `/api/v1/sprints/{id}/burndown` | Miembro | 200 `BurndownDto` · 403 · 404 |
+| GET | `/api/v1/proyectos/{id}/velocidad` | Miembro | 200 lista de `VelocidadDto` · 403 |
+| GET | `/api/v1/proyectos/{id}/resumen-estados` | Miembro | 200 `ResumenEstadosDto` · 403 |
+
+- `BurndownDto` = `{ sprintId, estado, puntosTotales, puntos: [{ fecha, puntosRestantes, puntosIdeales }] }`. Trae un punto por día, desde `fechaInicio` hasta `fechaFin`.
+  - `puntosTotales`: puntos comprometidos del sprint (los guardados al cierre, si está cerrado).
+  - `puntosIdeales`: línea recta desde el total hasta 0, con 2 decimales.
+  - `puntosRestantes`: total − puntos de las historias que al final de ese día estaban en `Hecho`. Sale de `historial_estados`, así que una historia reabierta vuelve a sumar.
+  - Es `null` en los días que aún no han llegado y en todo un sprint planificado: el frontend no dibuja esos puntos.
+  - El último día refleja el estado final, aunque el sprint se haya cerrado después de su fecha de fin.
+  - Los días se cuentan en UTC, igual que el historial.
+  - Limitación: una historia que entra al sprint ya empezado cuenta en el total desde el primer día.
+- `VelocidadDto` = `{ sprintId, sprint, comprometidos, completados }`. Solo incluye sprints cerrados, del más antiguo al más reciente. La velocidad media la calcula el frontend.
+- `ResumenEstadosDto` = `{ porHacer, enProgreso, enRevision, hecho, total }`. Cuenta todas las historias del proyecto, en el backlog y en los sprints.
+
+### Asistente de IA: conexión (implementado)
+
+La IA corre en local con **Ollama** (modelo `qwen2.5:3b` por defecto). Ninguna parte de ScrumMate depende de ella: si Ollama está apagado, todo lo demás sigue funcionando y solo fallan las funciones de IA.
+
+| Método | Ruta | Rol | Respuesta |
+| --- | --- | --- | --- |
+| GET | `/api/v1/ia/estado` | Autenticado | 200 `{ disponible, modelo, mensaje }` |
+| GET | `/health` | Público | 200 si la API está viva (no revisa dependencias) |
+| GET | `/health/ready` | Público | 200 con `{ estado, dependencias }`. Si Ollama no responde: `Degraded`, sigue siendo 200 |
+
+- `ia/estado` sirve para que el frontend active o desactive los botones de IA y muestre el `mensaje` (por ejemplo, "el modelo no está descargado").
+- Errores de las funciones de IA (commit 11):
+  - **503** "El asistente de IA no está disponible.": Ollama apagado, modelo sin descargar o más de `Ollama:TimeoutSegundos` (120 s) sin respuesta.
+  - **502** "El asistente de IA respondió algo que no se pudo usar.": el modelo no devolvió el JSON esperado.
+- Configuración (`appsettings.json` o variables de entorno): `Ollama__BaseUrl`, `Ollama__Model`, `Ollama__TimeoutSegundos`, `Ollama__RutaPrompts`.
+
+**Piezas:**
+- `OllamaProvider` llama a `POST /api/chat`: con `format: "json"` cuando se espera JSON, y con `stream: true` para el chat (lee NDJSON línea a línea).
+- `FilePromptRepository` lee `prompts/<nombre>.vN.md`, quita la cabecera `---` y reemplaza `{{variable}}`. Si falta una variable, falla en lugar de enviar el prompt incompleto. Una prueba unitaria comprueba que las 5 plantillas reales usan exactamente las variables que declaran.
+- `LlmRespuestaValidator` acepta JSON envuelto en ```` ```json ```` o con texto alrededor y no distingue mayúsculas en los campos. Exige que los textos obligatorios no vengan vacíos y que las listas existan; el error indica el campo, por ejemplo `criterios[1].cuando`.
+
+### Errores de formato (400)
+
+Si el cuerpo no se puede leer (JSON mal formado, un enum que no existe como `"Volando"`, una fecha imposible o un cuerpo vacío), la API responde 400 con el mismo formato y en español:
+
+```json
+{ "title": "Hay datos inválidos en la solicitud.", "status": 400, "errors": { "nuevoEstado": ["El valor enviado no es válido."] } }
+```
 
 > TODO (Albert): resto de endpoints a medida que se implementen.
 
