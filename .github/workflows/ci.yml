@@ -26,9 +26,25 @@ jobs:
       - run: dotnet restore backend/ScrumMate.sln
       - run: dotnet format backend/ScrumMate.sln --verify-no-changes --no-restore
       - run: dotnet build backend/ScrumMate.sln --no-restore -c Release
-      - run: dotnet test backend/ScrumMate.sln --no-build -c Release --collect:"XPlat Code Coverage"
-      # TODO (Ezequiel): publicar el reporte de cobertura (ReportGenerator) como artefacto.
-
+      - run: dotnet test backend/ScrumMate.sln --no-build -c Release --collect:"XPlat Code Coverage" --results-directory TestResults
+      # Reporte de cobertura: resumen en la página del job y reporte HTML descargable
+      - name: Generar reporte de cobertura
+        if: always()
+        uses: danielpalme/ReportGenerator-GitHub-Action@5
+        with:
+          reports: TestResults/**/coverage.cobertura.xml
+          targetdir: coverage-report
+          reporttypes: HtmlInline;MarkdownSummaryGithub
+      - name: Mostrar resumen de cobertura
+        if: always()
+        run: cat coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Publicar reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-backend
+          path: coverage-report
+          retention-days: 14
   frontend:
     runs-on: ubuntu-latest
     defaults:
