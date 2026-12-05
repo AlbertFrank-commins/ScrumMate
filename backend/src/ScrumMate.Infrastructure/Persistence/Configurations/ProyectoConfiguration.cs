@@ -11,7 +11,16 @@ public sealed class ProyectoConfiguration : IEntityTypeConfiguration<Proyecto>
         builder.ToTable("proyectos");
         builder.HasKey(x => x.Id);
 
-        // TODO (Albert): columnas en snake_case, longitudes, índices y relaciones.
-        // nombre varchar(120); FK propietario_id → usuarios; relaciones con Miembros, Epicas y Sprints usando los campos privados (_miembros...).
+        builder.Property(x => x.Nombre).HasMaxLength(120).IsRequired();
+
+        builder.HasOne<Usuario>().WithMany().HasForeignKey(x => x.PropietarioId).OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(x => x.Miembros).WithOne().HasForeignKey(m => m.ProyectoId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(x => x.Epicas).WithOne().HasForeignKey(e => e.ProyectoId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(x => x.Sprints).WithOne().HasForeignKey(s => s.ProyectoId).OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.Miembros).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.Navigation(x => x.Epicas).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.Navigation(x => x.Sprints).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

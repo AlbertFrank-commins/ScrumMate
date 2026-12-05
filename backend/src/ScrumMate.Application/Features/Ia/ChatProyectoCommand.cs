@@ -1,9 +1,8 @@
+using System.Runtime.CompilerServices;
 using FluentValidation;
 using MediatR;
 using ScrumMate.Application.Common.Interfaces;
 using ScrumMate.Application.IA;
-using ScrumMate.Application.IA.Modelos;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Ia;
 
@@ -15,24 +14,35 @@ public sealed class ChatProyectoValidator : AbstractValidator<ChatProyectoComman
 {
     public ChatProyectoValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.ProyectoId).NotEmpty();
+        RuleFor(x => x.Pregunta)
+            .NotEmpty().WithMessage("Escribe una pregunta.")
+            .MaximumLength(IaComun.TextoMaximo);
     }
 }
 
 public sealed class ChatProyectoHandler : IStreamRequestHandler<ChatProyectoCommand, string>
 {
     private readonly IAsistenteIaService _asistente;
+    private readonly IProyectoRepository _proyectos;
     private readonly IAutorizacionProyecto _autorizacion;
 
-    public ChatProyectoHandler(IAsistenteIaService asistente, IAutorizacionProyecto autorizacion)
+    public ChatProyectoHandler(IAsistenteIaService asistente, IProyectoRepository proyectos, IAutorizacionProyecto autorizacion)
     {
         _asistente = asistente;
+        _proyectos = proyectos;
         _autorizacion = autorizacion;
     }
 
-    public IAsyncEnumerable<string> Handle(ChatProyectoCommand request, CancellationToken cancellationToken)
+    /// <summary>La autorización corre en el primer MoveNextAsync, antes de que se envíe el primer fragmento.</summary>
+    public async IAsyncEnumerable<string> Handle(ChatProyectoCommand request, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        // TODO (Albert): IAsistenteIaService.ChatAsync y emitir cada fragmento.
-        throw new NotImplementedException("ChatProyectoCommand");
+        await _autorizacion.ExigirMiembroAsync(request.ProyectoId, cancellationToken);
+        var proyecto = await IaComun.ObtenerProyectoAsync(_proyectos, request.ProyectoId, cancellationToken);
+
+        await foreach (var fragmento in _asistente.ChatAsync(proyecto, request.Pregunta, cancellationToken))
+        {
+            yield return fragmento;
+        }
     }
 }

@@ -1,12 +1,12 @@
-using FluentValidation;
 using MediatR;
+using ScrumMate.Application.Common.Exceptions;
 using ScrumMate.Application.Common.Interfaces;
 using ScrumMate.Application.Features.Backlog;
 using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Kanban;
 
-/// <summary>Tablero del sprint agrupado por estado. Rol: miembro.</summary>
+/// <summary>Tablero del sprint: siempre 4 columnas (PorHacer, EnProgreso, EnRevision, Hecho). Rol: miembro.</summary>
 public sealed record ObtenerTableroQuery(Guid SprintId) : IRequest<TableroDto>;
 
 public sealed class ObtenerTableroHandler : IRequestHandler<ObtenerTableroQuery, TableroDto>
@@ -22,9 +22,22 @@ public sealed class ObtenerTableroHandler : IRequestHandler<ObtenerTableroQuery,
         _autorizacion = autorizacion;
     }
 
-    public Task<TableroDto> Handle(ObtenerTableroQuery request, CancellationToken cancellationToken)
+    public async Task<TableroDto> Handle(ObtenerTableroQuery request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): Agrupar ListarPorSprintAsync en 4 columnas con suma de puntos.
-        throw new NotImplementedException("ObtenerTableroQuery");
+        var sprint = await _sprints.ObtenerPorIdAsync(request.SprintId, cancellationToken)
+            ?? throw new NoEncontradoException("Sprint", request.SprintId);
+        await _autorizacion.ExigirMiembroAsync(sprint.ProyectoId, cancellationToken);
+
+        var historias = await _historias.ListarPorSprintAsync(sprint.Id, cancellationToken);
+
+        var columnas = Enum.GetValues<EstadoHistoria>()
+            .Select(estado =>
+            {
+                var enColumna = historias.Where(h => h.Estado == estado).OrderBy(h => h.OrdenBacklog).ToList();
+                return new ColumnaDto(estado, enColumna.Sum(h => h.Puntos ?? 0), enColumna.Select(h => h.ADto()).ToList());
+            })
+            .ToList();
+
+        return new TableroDto(sprint.Id, columnas);
     }
 }

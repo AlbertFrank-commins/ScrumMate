@@ -11,7 +11,8 @@ public sealed class MiembroProyectoConfiguration : IEntityTypeConfiguration<Miem
         builder.ToTable("miembros_proyecto");
         builder.HasKey(x => new { x.ProyectoId, x.UsuarioId });
 
-        // TODO (Albert): columnas en snake_case, longitudes, índices y relaciones.
-        // rol smallint; FK a proyectos y usuarios.
+        builder.Property(x => x.Rol).HasConversion<short>();
+
+        builder.HasOne(x => x.Usuario).WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -1,6 +1,8 @@
 using FluentValidation;
 using MediatR;
+using ScrumMate.Application.Common.Exceptions;
 using ScrumMate.Application.Common.Interfaces;
+using ScrumMate.Domain.Entities;
 using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Proyectos;
@@ -8,12 +10,15 @@ namespace ScrumMate.Application.Features.Proyectos;
 /// <summary>Actualiza nombre y descripción. Rol: Product Owner.</summary>
 public sealed record ActualizarProyectoCommand(Guid ProyectoId, string Nombre, string? Descripcion) : IRequest;
 
-/// <summary>Validaciones de entrada (formato, longitudes, requeridos). Las reglas de negocio van en el dominio.</summary>
 public sealed class ActualizarProyectoValidator : AbstractValidator<ActualizarProyectoCommand>
 {
     public ActualizarProyectoValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.ProyectoId).NotEmpty();
+        RuleFor(x => x.Nombre)
+            .NotEmpty().WithMessage("El nombre del proyecto es obligatorio.")
+            .MaximumLength(Proyecto.NombreMaximo);
+        RuleFor(x => x.Descripcion).MaximumLength(Proyecto.DescripcionMaxima);
     }
 }
 
@@ -30,9 +35,14 @@ public sealed class ActualizarProyectoHandler : IRequestHandler<ActualizarProyec
         _unitOfWork = unitOfWork;
     }
 
-    public Task Handle(ActualizarProyectoCommand request, CancellationToken cancellationToken)
+    public async Task Handle(ActualizarProyectoCommand request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): ExigirRolAsync(ProductOwner) y Proyecto.Actualizar.
-        throw new NotImplementedException("ActualizarProyectoCommand");
+        await _autorizacion.ExigirRolAsync(request.ProyectoId, [RolProyecto.ProductOwner], cancellationToken);
+
+        var proyecto = await _proyectos.ObtenerPorIdAsync(request.ProyectoId, cancellationToken)
+            ?? throw new NoEncontradoException("Proyecto", request.ProyectoId);
+
+        proyecto.Actualizar(request.Nombre, request.Descripcion);
+        await _unitOfWork.GuardarCambiosAsync(cancellationToken);
     }
 }

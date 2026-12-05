@@ -1,6 +1,9 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ScrumMate.Application.Features.Kanban;
+using ScrumMate.Application.Features.Reportes;
+using ScrumMate.Application.Features.Sprints;
 
 namespace ScrumMate.Api.Controllers;
 
@@ -8,6 +11,7 @@ namespace ScrumMate.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/v1/sprints")]
+[Produces("application/json")]
 public sealed class SprintsController : ControllerBase
 {
     private readonly ISender _mediator;
@@ -17,59 +21,80 @@ public sealed class SprintsController : ControllerBase
         _mediator = mediator;
     }
 
-    /// <summary>ObtenerSprintQuery. Rol: miembro.</summary>
+    /// <summary>Detalle del sprint con sus puntos. Rol: miembro.</summary>
     [HttpGet("{id:guid}")]
-    public Task<IActionResult> Obtener(Guid id, CancellationToken ct)
+    [ProducesResponseType<SprintDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Obtener(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(Obtener));
+        return Ok(await _mediator.Send(new ObtenerSprintQuery(id), ct));
     }
 
-    /// <summary>IniciarSprintCommand. Rol: SM (RN-01, RN-03).</summary>
+    /// <summary>Inicia el sprint. Rol: Scrum Master (RN-03).</summary>
+    /// <response code="409">RN-01: ya hay un sprint activo, o el sprint no está planificado.</response>
     [HttpPost("{id:guid}/iniciar")]
-    public Task<IActionResult> Iniciar(Guid id, CancellationToken ct)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Iniciar(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(Iniciar));
+        await _mediator.Send(new IniciarSprintCommand(id), ct);
+        return NoContent();
     }
 
-    /// <summary>CerrarSprintCommand. Rol: SM (RN-03, RN-06).</summary>
+    /// <summary>Cierra el sprint; las historias sin terminar vuelven al backlog. Rol: Scrum Master (RN-03).</summary>
+    /// <response code="409">RN-06: hay historias en revisión, o el sprint no está activo.</response>
     [HttpPost("{id:guid}/cerrar")]
-    public Task<IActionResult> Cerrar(Guid id, CancellationToken ct)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Cerrar(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(Cerrar));
+        await _mediator.Send(new CerrarSprintCommand(id), ct);
+        return NoContent();
     }
 
-    /// <summary>AgregarHistoriaASprintCommand (RN-05).</summary>
+    /// <summary>Mete una historia del backlog en el sprint. Rol: Scrum Master (RN-03).</summary>
+    /// <response code="409">RN-05: la historia no tiene puntos; o está en otro sprint; o el sprint está cerrado.</response>
     [HttpPost("{id:guid}/historias/{historiaId:guid}")]
-    public Task<IActionResult> AgregarHistoria(Guid id, Guid historiaId, CancellationToken ct)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> AgregarHistoria(Guid id, Guid historiaId, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(AgregarHistoria));
+        await _mediator.Send(new AgregarHistoriaASprintCommand(id, historiaId), ct);
+        return NoContent();
     }
 
-    /// <summary>QuitarHistoriaDeSprintCommand.</summary>
+    /// <summary>Devuelve una historia del sprint al backlog. Rol: Scrum Master (RN-03).</summary>
+    /// <response code="409">La historia no está en este sprint, ya está terminada o el sprint está cerrado.</response>
     [HttpDelete("{id:guid}/historias/{historiaId:guid}")]
-    public Task<IActionResult> QuitarHistoria(Guid id, Guid historiaId, CancellationToken ct)
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> QuitarHistoria(Guid id, Guid historiaId, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(QuitarHistoria));
+        await _mediator.Send(new QuitarHistoriaDeSprintCommand(id, historiaId), ct);
+        return NoContent();
     }
 
-    /// <summary>ObtenerTableroQuery.</summary>
+    /// <summary>Tablero Kanban del sprint: 4 columnas con sus historias y puntos. Rol: miembro.</summary>
     [HttpGet("{id:guid}/tablero")]
-    public Task<IActionResult> ObtenerTablero(Guid id, CancellationToken ct)
+    [ProducesResponseType<TableroDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ObtenerTablero(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(ObtenerTablero));
+        return Ok(await _mediator.Send(new ObtenerTableroQuery(id), ct));
     }
 
-    /// <summary>ObtenerBurndownQuery.</summary>
+    /// <summary>Burndown: puntos restantes por día contra la línea ideal. Rol: miembro.</summary>
     [HttpGet("{id:guid}/burndown")]
-    public Task<IActionResult> ObtenerBurndown(Guid id, CancellationToken ct)
+    [ProducesResponseType<BurndownDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ObtenerBurndown(Guid id, CancellationToken ct)
     {
-        // TODO (Albert): return Ok(await _mediator.Send(..., ct));
-        throw new NotImplementedException(nameof(ObtenerBurndown));
+        return Ok(await _mediator.Send(new ObtenerBurndownQuery(id), ct));
     }
 }

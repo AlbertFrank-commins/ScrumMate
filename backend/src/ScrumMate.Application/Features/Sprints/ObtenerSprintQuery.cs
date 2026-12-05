@@ -1,11 +1,9 @@
-using FluentValidation;
 using MediatR;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Sprints;
 
-/// <summary>Detalle de un sprint. Rol: miembro.</summary>
+/// <summary>Detalle de un sprint con sus puntos. Rol: miembro.</summary>
 public sealed record ObtenerSprintQuery(Guid SprintId) : IRequest<SprintDto>;
 
 public sealed class ObtenerSprintHandler : IRequestHandler<ObtenerSprintQuery, SprintDto>
@@ -19,9 +17,10 @@ public sealed class ObtenerSprintHandler : IRequestHandler<ObtenerSprintQuery, S
         _autorizacion = autorizacion;
     }
 
-    public Task<SprintDto> Handle(ObtenerSprintQuery request, CancellationToken cancellationToken)
+    public async Task<SprintDto> Handle(ObtenerSprintQuery request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): ObtenerConHistoriasAsync y mapear con puntos.
-        throw new NotImplementedException("ObtenerSprintQuery");
+        var sprint = await SprintsComun.ObtenerSprintAsync(_sprints, request.SprintId, conHistorias: true, cancellationToken);
+        await _autorizacion.ExigirMiembroAsync(sprint.ProyectoId, cancellationToken);
+        return sprint.ADto();
     }
 }

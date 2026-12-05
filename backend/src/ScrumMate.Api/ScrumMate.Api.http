@@ -3,14 +3,212 @@
 ### Salud
 GET http://localhost:5080/health
 
-### Registro
+### 1. Registro
 POST {{api}}/auth/registro
 Content-Type: application/json
 
-{ "nombre": "Albert", "email": "albert@scrummate.dev", "password": "Cambiar123!" }
+{ "nombre": "Albert", "email": "albert@scrummate.dev", "password": "Secreta123" }
 
-### Login
+### 2. Login (copia el "token" de la respuesta en @token)
+# @name login
 POST {{api}}/auth/login
 Content-Type: application/json
 
-{ "email": "albert@scrummate.dev", "password": "Cambiar123!" }
+{ "email": "albert@scrummate.dev", "password": "Secreta123" }
+
+### 3. Usuario actual (usa el token del login anterior)
+@token = {{login.response.body.token}}
+GET {{api}}/auth/yo
+Authorization: Bearer {{token}}
+
+### 4. Crear proyecto
+# @name crearProyecto
+POST {{api}}/proyectos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "ScrumMate", "descripcion": "Proyecto final de SCM I" }
+
+### 5. Mis proyectos
+GET {{api}}/proyectos
+Authorization: Bearer {{token}}
+
+### 6. Detalle del proyecto
+@proyectoId = {{crearProyecto.response.body.id}}
+GET {{api}}/proyectos/{{proyectoId}}
+Authorization: Bearer {{token}}
+
+### 7. Editar proyecto (solo Product Owner)
+PUT {{api}}/proyectos/{{proyectoId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "ScrumMate v2", "descripcion": "Gestor ágil con IA local" }
+
+### 8. Agregar miembro por correo (solo Product Owner; la persona debe tener cuenta)
+POST {{api}}/proyectos/{{proyectoId}}/miembros
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "email": "eliana@scrummate.dev", "rol": "Desarrollador" }
+
+### 9. Cambiar rol de un miembro (reemplaza el id del usuario)
+PUT {{api}}/proyectos/{{proyectoId}}/miembros/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "rol": "ScrumMaster" }
+
+### 10. Crear épica (solo Product Owner)
+# @name crearEpica
+POST {{api}}/proyectos/{{proyectoId}}/epicas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Asistente IA", "color": "#7E22CE" }
+
+### 11. Crear historia (solo Product Owner)
+# @name crearHistoria
+POST {{api}}/proyectos/{{proyectoId}}/historias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "titulo": "Como PO quiero generar historias desde una idea", "prioridad": "Alta", "epicaId": "{{crearEpica.response.body.id}}" }
+
+### 12. Estimar (RN-04: 1, 2, 3, 5, 8, 13 o 21)
+@historiaId = {{crearHistoria.response.body.id}}
+PATCH {{api}}/historias/{{historiaId}}/estimacion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "puntos": 5 }
+
+### 13. Agregar criterio de aceptación
+POST {{api}}/historias/{{historiaId}}/criterios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "dado": "una idea escrita", "cuando": "pulso Generar", "entonces": "veo de 3 a 6 historias sugeridas" }
+
+### 14. Backlog del proyecto
+GET {{api}}/proyectos/{{proyectoId}}/historias
+Authorization: Bearer {{token}}
+
+### 15. Detalle de la historia con criterios
+GET {{api}}/historias/{{historiaId}}
+Authorization: Bearer {{token}}
+
+### 16. Crear sprint (solo Scrum Master; RN-08: de 7 a 28 días)
+# Necesitas el token de un Scrum Master: dale ese rol a un miembro (paso 9), inicia sesión con su cuenta (paso 2) y pon su token en @token.
+# @name crearSprint
+POST {{api}}/proyectos/{{proyectoId}}/sprints
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Sprint 1", "meta": "Login y backlog funcionando", "fechaInicio": "2026-12-07", "fechaFin": "2026-12-20" }
+
+### 17. Meter la historia en el sprint (RN-05: debe tener puntos)
+@sprintId = {{crearSprint.response.body.id}}
+POST {{api}}/sprints/{{sprintId}}/historias/{{historiaId}}
+Authorization: Bearer {{token}}
+
+### 18. Sprints del proyecto
+GET {{api}}/proyectos/{{proyectoId}}/sprints
+Authorization: Bearer {{token}}
+
+### 19. Iniciar sprint (RN-01: solo uno activo)
+POST {{api}}/sprints/{{sprintId}}/iniciar
+Authorization: Bearer {{token}}
+
+### 20. Detalle del sprint con puntos
+GET {{api}}/sprints/{{sprintId}}
+Authorization: Bearer {{token}}
+
+### 21. Cerrar sprint (RN-06: sin historias en revisión)
+POST {{api}}/sprints/{{sprintId}}/cerrar
+Authorization: Bearer {{token}}
+
+### 22. Tablero Kanban del sprint (4 columnas)
+GET {{api}}/sprints/{{sprintId}}/tablero
+Authorization: Bearer {{token}}
+
+### 23. Mover la historia de columna (PorHacer, EnProgreso, EnRevision, Hecho)
+# RN-07: a Hecho solo desde EnRevision y con todos los criterios cumplidos.
+# El sprint debe estar activo: ejecuta los pasos 22 a 25 después del 19 y antes de cerrar (paso 21).
+PATCH {{api}}/historias/{{historiaId}}/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nuevoEstado": "EnProgreso" }
+
+### 24. Marcar un criterio como cumplido (reemplaza el id del criterio; sale en el paso 15)
+PATCH {{api}}/criterios/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "cumplido": true }
+
+### 25. Asignar la historia a un miembro (usuarioId: null para quitarla)
+PATCH {{api}}/historias/{{historiaId}}/asignacion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "usuarioId": null }
+
+### 26. Burndown del sprint (puntos restantes por día contra la línea ideal)
+GET {{api}}/sprints/{{sprintId}}/burndown
+Authorization: Bearer {{token}}
+
+### 27. Velocidad del proyecto (solo sprints cerrados)
+GET {{api}}/proyectos/{{proyectoId}}/velocidad
+Authorization: Bearer {{token}}
+
+### 28. Historias del proyecto por estado
+GET {{api}}/proyectos/{{proyectoId}}/resumen-estados
+Authorization: Bearer {{token}}
+
+### 29. Estado del asistente de IA (¿Ollama encendido y modelo descargado?)
+GET {{api}}/ia/estado
+Authorization: Bearer {{token}}
+
+### 30. Salud de la API y sus dependencias (sin token)
+GET http://localhost:5080/health/ready
+
+### 31. IA: proponer historias desde una idea (Product Owner). No guarda nada todavía (RN-10)
+# @name sugerirHistorias
+POST {{api}}/proyectos/{{proyectoId}}/ia/historias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "idea": "Quiero que los usuarios puedan iniciar sesión y recuperar su contraseña" }
+
+### 32. Aceptar la sugerencia: ahora sí crea las historias (cuerpo vacío = tal cual)
+POST {{api}}/ia/sugerencias/{{sugerirHistorias.response.body.sugerenciaId}}/aceptar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### 33. IA: proponer criterios para una historia (Product Owner)
+POST {{api}}/historias/{{historiaId}}/ia/criterios
+Authorization: Bearer {{token}}
+
+### 34. IA: sugerir estimación (cualquier miembro)
+POST {{api}}/historias/{{historiaId}}/ia/estimacion
+Authorization: Bearer {{token}}
+
+### 35. IA: resumen del sprint
+POST {{api}}/sprints/{{sprintId}}/ia/resumen
+Authorization: Bearer {{token}}
+
+### 36. IA: chat del proyecto (respuesta en streaming, termina con data: [DONE])
+POST {{api}}/proyectos/{{proyectoId}}/ia/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: text/event-stream
+
+{ "pregunta": "¿Cómo va el sprint y qué historias faltan por terminar?" }
+
+### 37. Rechazar una sugerencia (reemplaza el id)
+POST {{api}}/ia/sugerencias/00000000-0000-0000-0000-000000000000/rechazar
+Authorization: Bearer {{token}}

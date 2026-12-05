@@ -25,3 +25,6 @@ public sealed record SugerenciaCriteriosDto(Guid SugerenciaId, IReadOnlyList<Cri
 public sealed record EstimacionSugeridaDto(Guid SugerenciaId, int Puntos, string Justificacion);
 
 public sealed record ResumenSprintDto(Guid SugerenciaId, string Avance, IReadOnlyList<string> Bloqueos, IReadOnlyList<string> Riesgos, string Recomendacion);
+
+/// <summary>Resultado de aceptar una sugerencia: ids de las historias o criterios creados, o los puntos aplicados.</summary>
+public sealed record SugerenciaAceptadaDto(Guid SugerenciaId, TipoSugerencia Tipo, IReadOnlyList<Guid> IdsCreados, int? PuntosAplicados);

@@ -1,11 +1,12 @@
-using FluentValidation;
 using MediatR;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Backlog;
 
-/// <summary>Historias del proyecto ordenadas por OrdenBacklog. Rol: miembro.</summary>
+/// <summary>
+/// Todas las historias del proyecto ordenadas por OrdenBacklog (las de un sprint traen su SprintId).
+/// Rol: miembro.
+/// </summary>
 public sealed record ObtenerBacklogQuery(Guid ProyectoId) : IRequest<IReadOnlyList<HistoriaDto>>;
 
 public sealed class ObtenerBacklogHandler : IRequestHandler<ObtenerBacklogQuery, IReadOnlyList<HistoriaDto>>
@@ -19,9 +20,10 @@ public sealed class ObtenerBacklogHandler : IRequestHandler<ObtenerBacklogQuery,
         _autorizacion = autorizacion;
     }
 
-    public Task<IReadOnlyList<HistoriaDto>> Handle(ObtenerBacklogQuery request, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<HistoriaDto>> Handle(ObtenerBacklogQuery request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): ListarBacklogAsync y mapear.
-        throw new NotImplementedException("ObtenerBacklogQuery");
+        await _autorizacion.ExigirMiembroAsync(request.ProyectoId, cancellationToken);
+        var historias = await _historias.ListarBacklogAsync(request.ProyectoId, cancellationToken);
+        return historias.Select(h => h.ADto()).ToList();
     }
 }

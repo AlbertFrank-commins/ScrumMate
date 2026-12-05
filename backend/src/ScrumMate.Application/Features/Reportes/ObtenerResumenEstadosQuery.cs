@@ -1,11 +1,10 @@
-using FluentValidation;
 using MediatR;
 using ScrumMate.Application.Common.Interfaces;
 using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Reportes;
 
-/// <summary>Cantidad de historias por estado. Rol: miembro.</summary>
+/// <summary>Cantidad de historias del proyecto por estado (backlog y sprints). Rol: miembro.</summary>
 public sealed record ObtenerResumenEstadosQuery(Guid ProyectoId) : IRequest<ResumenEstadosDto>;
 
 public sealed class ObtenerResumenEstadosHandler : IRequestHandler<ObtenerResumenEstadosQuery, ResumenEstadosDto>
@@ -19,9 +18,17 @@ public sealed class ObtenerResumenEstadosHandler : IRequestHandler<ObtenerResume
         _autorizacion = autorizacion;
     }
 
-    public Task<ResumenEstadosDto> Handle(ObtenerResumenEstadosQuery request, CancellationToken cancellationToken)
+    public async Task<ResumenEstadosDto> Handle(ObtenerResumenEstadosQuery request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): Contar por Estado.
-        throw new NotImplementedException("ObtenerResumenEstadosQuery");
+        await _autorizacion.ExigirMiembroAsync(request.ProyectoId, cancellationToken);
+
+        var conteo = await _historias.ContarPorEstadoAsync(request.ProyectoId, cancellationToken);
+        int Contar(EstadoHistoria estado) => conteo.TryGetValue(estado, out var n) ? n : 0;
+
+        return new ResumenEstadosDto(
+            Contar(EstadoHistoria.PorHacer),
+            Contar(EstadoHistoria.EnProgreso),
+            Contar(EstadoHistoria.EnRevision),
+            Contar(EstadoHistoria.Hecho));
     }
 }

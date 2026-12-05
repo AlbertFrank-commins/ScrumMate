@@ -1,23 +1,21 @@
 using FluentValidation;
 using MediatR;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
 
 namespace ScrumMate.Application.Features.Backlog;
 
-/// <summary>Asigna puntos Fibonacci. Rol: miembro. RN-04.</summary>
-public sealed record EstimarHistoriaCommand(Guid HistoriaId, int Puntos) : IRequest;
+/// <summary>Asigna puntos Fibonacci. Rol: cualquier miembro (el equipo estima). RN-04.</summary>
+public sealed record EstimarHistoriaCommand(Guid HistoriaId, int Puntos) : IRequest<HistoriaDto>;
 
-/// <summary>Validaciones de entrada (formato, longitudes, requeridos). Las reglas de negocio van en el dominio.</summary>
 public sealed class EstimarHistoriaValidator : AbstractValidator<EstimarHistoriaCommand>
 {
     public EstimarHistoriaValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.HistoriaId).NotEmpty();
     }
 }
 
-public sealed class EstimarHistoriaHandler : IRequestHandler<EstimarHistoriaCommand>
+public sealed class EstimarHistoriaHandler : IRequestHandler<EstimarHistoriaCommand, HistoriaDto>
 {
     private readonly IHistoriaRepository _historias;
     private readonly IAutorizacionProyecto _autorizacion;
@@ -30,9 +28,13 @@ public sealed class EstimarHistoriaHandler : IRequestHandler<EstimarHistoriaComm
         _unitOfWork = unitOfWork;
     }
 
-    public Task Handle(EstimarHistoriaCommand request, CancellationToken cancellationToken)
+    public async Task<HistoriaDto> Handle(EstimarHistoriaCommand request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): Historia.Estimar.
-        throw new NotImplementedException("EstimarHistoriaCommand");
+        var historia = await BacklogComun.ObtenerHistoriaAsync(_historias, request.HistoriaId, conCriterios: false, cancellationToken);
+        await _autorizacion.ExigirMiembroAsync(historia.ProyectoId, cancellationToken);
+
+        historia.Estimar(request.Puntos);
+        await _unitOfWork.GuardarCambiosAsync(cancellationToken);
+        return historia.ADto();
     }
 }

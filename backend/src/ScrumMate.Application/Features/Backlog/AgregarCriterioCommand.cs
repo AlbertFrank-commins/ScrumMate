@@ -1,23 +1,25 @@
 using FluentValidation;
 using MediatR;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
+using ScrumMate.Domain.Entities;
 
 namespace ScrumMate.Application.Features.Backlog;
 
-/// <summary>Agrega un criterio de aceptación. Rol: Product Owner.</summary>
-public sealed record AgregarCriterioCommand(Guid HistoriaId, string Dado, string Cuando, string Entonces) : IRequest<Guid>;
+/// <summary>Agrega un criterio Dado / Cuando / Entonces. Rol: Product Owner.</summary>
+public sealed record AgregarCriterioCommand(Guid HistoriaId, string Dado, string Cuando, string Entonces) : IRequest<CriterioDto>;
 
-/// <summary>Validaciones de entrada (formato, longitudes, requeridos). Las reglas de negocio van en el dominio.</summary>
 public sealed class AgregarCriterioValidator : AbstractValidator<AgregarCriterioCommand>
 {
     public AgregarCriterioValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.HistoriaId).NotEmpty();
+        RuleFor(x => x.Dado).NotEmpty().WithMessage("\"Dado\" es obligatorio.").MaximumLength(CriterioAceptacion.TextoMaximo);
+        RuleFor(x => x.Cuando).NotEmpty().WithMessage("\"Cuando\" es obligatorio.").MaximumLength(CriterioAceptacion.TextoMaximo);
+        RuleFor(x => x.Entonces).NotEmpty().WithMessage("\"Entonces\" es obligatorio.").MaximumLength(CriterioAceptacion.TextoMaximo);
     }
 }
 
-public sealed class AgregarCriterioHandler : IRequestHandler<AgregarCriterioCommand, Guid>
+public sealed class AgregarCriterioHandler : IRequestHandler<AgregarCriterioCommand, CriterioDto>
 {
     private readonly IHistoriaRepository _historias;
     private readonly IAutorizacionProyecto _autorizacion;
@@ -30,9 +32,13 @@ public sealed class AgregarCriterioHandler : IRequestHandler<AgregarCriterioComm
         _unitOfWork = unitOfWork;
     }
 
-    public Task<Guid> Handle(AgregarCriterioCommand request, CancellationToken cancellationToken)
+    public async Task<CriterioDto> Handle(AgregarCriterioCommand request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): Historia.AgregarCriterio.
-        throw new NotImplementedException("AgregarCriterioCommand");
+        var historia = await BacklogComun.ObtenerHistoriaAsync(_historias, request.HistoriaId, conCriterios: true, cancellationToken);
+        await _autorizacion.ExigirRolAsync(historia.ProyectoId, BacklogComun.SoloProductOwner, cancellationToken);
+
+        var criterio = historia.AgregarCriterio(request.Dado, request.Cuando, request.Entonces);
+        await _unitOfWork.GuardarCambiosAsync(cancellationToken);
+        return criterio.ADto();
     }
 }

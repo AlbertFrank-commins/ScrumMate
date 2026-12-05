@@ -1,19 +1,21 @@
 using FluentValidation;
 using MediatR;
 using ScrumMate.Application.Common.Interfaces;
-using ScrumMate.Domain.Enums;
+using ScrumMate.Domain.Entities;
 
 namespace ScrumMate.Application.Features.Proyectos;
 
 /// <summary>Crea un proyecto; el creador queda como Product Owner.</summary>
 public sealed record CrearProyectoCommand(string Nombre, string? Descripcion) : IRequest<Guid>;
 
-/// <summary>Validaciones de entrada (formato, longitudes, requeridos). Las reglas de negocio van en el dominio.</summary>
 public sealed class CrearProyectoValidator : AbstractValidator<CrearProyectoCommand>
 {
     public CrearProyectoValidator()
     {
-        // TODO (Albert): RuleFor(x => x....).NotEmpty().MaximumLength(...);
+        RuleFor(x => x.Nombre)
+            .NotEmpty().WithMessage("El nombre del proyecto es obligatorio.")
+            .MaximumLength(Proyecto.NombreMaximo);
+        RuleFor(x => x.Descripcion).MaximumLength(Proyecto.DescripcionMaxima);
     }
 }
 
@@ -30,9 +32,11 @@ public sealed class CrearProyectoHandler : IRequestHandler<CrearProyectoCommand,
         _unitOfWork = unitOfWork;
     }
 
-    public Task<Guid> Handle(CrearProyectoCommand request, CancellationToken cancellationToken)
+    public async Task<Guid> Handle(CrearProyectoCommand request, CancellationToken cancellationToken)
     {
-        // TODO (Albert): Proyecto.Crear + AgregarAsync + GuardarCambiosAsync.
-        throw new NotImplementedException("CrearProyectoCommand");
+        var proyecto = Proyecto.Crear(request.Nombre, request.Descripcion, _usuarioActual.Id);
+        await _proyectos.AgregarAsync(proyecto, cancellationToken);
+        await _unitOfWork.GuardarCambiosAsync(cancellationToken);
+        return proyecto.Id;
     }
 }
