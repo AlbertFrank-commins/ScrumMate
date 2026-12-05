@@ -88,7 +88,74 @@ En Git Bash también existen los atajos del `Makefile`: `make up`, `make down`, 
 
 ## Kubernetes con kind
 
-> TODO (Ezequiel)
+### Herramientas
+
+| Herramienta | Instalación en Windows (PowerShell) |
+|---|---|
+| kind | `winget install Kubernetes.kind` |
+| kubectl | `winget install Kubernetes.kubectl` |
+
+Docker Desktop debe estar abierto. Comprobar con `kind version` y `kubectl version --client`.
+
+### 1. Crear el clúster
+
+```bash
+kind create cluster --name scrummate --config k8s/kind-config.yaml
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+kubectl -n ingress-nginx wait --for=condition=ready pod --selector=app.kubernetes.io/component=controller --timeout=180s
+```
+
+### 2. Cargar las imágenes
+
+Desde GHCR (las publica el pipeline):
+
+```bash
+docker pull ghcr.io/albertfrank-commins/scrummate-api:develop
+docker pull ghcr.io/albertfrank-commins/scrummate-web:develop
+docker pull ghcr.io/albertfrank-commins/scrummate-migraciones:develop
+kind load docker-image --name scrummate ghcr.io/albertfrank-commins/scrummate-api:develop ghcr.io/albertfrank-commins/scrummate-web:develop ghcr.io/albertfrank-commins/scrummate-migraciones:develop
+```
+
+### 3. Crear el namespace y el secreto
+
+Cambiar `CLAVE` por una contraseña real (nunca se sube al repositorio):
+
+```bash
+kubectl create namespace scrummate
+kubectl -n scrummate create secret generic scrummate-secret \
+  --from-literal=POSTGRES_PASSWORD=CLAVE \
+  --from-literal=ConnectionStrings__Default="Host=postgres;Database=scrummate;Username=scrummate;Password=CLAVE" \
+  --from-literal=Jwt__Secret=una-clave-larga-de-al-menos-32-caracteres
+```
+
+### 4. Desplegar
+
+```bash
+kubectl -n scrummate delete job migraciones ollama-modelo --ignore-not-found
+kubectl apply -k k8s/overlays/staging
+kubectl -n scrummate wait --for=condition=complete job/migraciones --timeout=300s
+kubectl -n scrummate rollout status deploy/api --timeout=300s
+kubectl -n scrummate rollout status deploy/web --timeout=300s
+```
+
+Para la demo se usa `k8s/overlays/demo` (imágenes con la versión, 2 réplicas de api y web).
+
+### 5. Verificar
+
+```bash
+kubectl -n scrummate get pods
+kubectl -n scrummate port-forward svc/web 8080:80
+```
+
+Abrir http://localhost:8080. Para usar el Ingress, agregar `127.0.0.1 scrummate.local` al archivo `C:\Windows\System32\drivers\etc\hosts` y abrir http://scrummate.local.
+
+El modelo de IA se descarga en segundo plano con el Job `ollama-modelo`. Ver el avance con `kubectl -n scrummate logs -f job/ollama-modelo`.
+
+### 6. Borrar el clúster
+
+```bash
+kind delete cluster --name scrummate
+```
 
 ## Problemas comunes
 
@@ -97,6 +164,8 @@ En Git Bash también existen los atajos del `Makefile`: `make up`, `make down`, 
 | `docker` no se reconoce como comando | Docker Desktop no está instalado o no se ha reiniciado la terminal | Instalar Docker Desktop y abrir una terminal nueva |
 | `env file ... .env not found` | No se creó el archivo `.env` | Copiar `.env.example` a `.env` (ver paso 1) |
 | `Copy-Item` no se reconoce | La terminal es CMD, no PowerShell | Usar `copy .env.example .env` o cambiar la terminal a PowerShell |
+| Un Job queda en `Error` o `CrashLoopBackOff` | PostgreSQL u Ollama todavía no estaban listos | Esperar: los Jobs reintentan solos. Ver el detalle con `kubectl -n scrummate logs job/<nombre>` |
+| `ErrImageNeverPull` o `ImagePullBackOff` en kind | La imagen no se cargó en el clúster | Repetir el paso 2 (`kind load docker-image`) |
 | `502 Bad Gateway` en `/api` | La API no arrancó | Revisar `docker compose logs api` |
 | Un puerto ya está en uso | Otro programa usa 5173, 5080 o 5432 | Cerrar ese programa o cambiar el puerto en `docker-compose.yml` |
 | La computadora se pone lenta | Ollama y Docker consumen mucha RAM | Levantar sin IA (`db api web`) o apagar con `docker compose down` |
