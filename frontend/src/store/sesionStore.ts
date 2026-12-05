@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
 import type { Usuario } from '../api/tipos'
 
 interface SesionState {
@@ -8,10 +9,35 @@ interface SesionState {
   cerrarSesion: () => void
 }
 
-// TODO (Eliana): persistir el token en localStorage con el middleware `persist` de zustand.
-export const useSesionStore = create<SesionState>((set) => ({
-  token: null,
-  usuario: null,
-  iniciarSesion: (token, usuario) => set({ token, usuario }),
-  cerrarSesion: () => set({ token: null, usuario: null }),
-}))
+const almacenamientoMemoria: StateStorage = {
+  getItem: () => null,
+  setItem: () => {},
+  removeItem: () => {},
+}
+
+function obtenerStorage(): StateStorage {
+  if (
+    typeof window !== 'undefined' &&
+    window.localStorage &&
+    typeof window.localStorage.getItem === 'function'
+  ) {
+    return window.localStorage
+  }
+  return almacenamientoMemoria
+}
+
+export const useSesionStore = create<SesionState>()(
+  persist(
+    (set) => ({
+      token: null,
+      usuario: null,
+      iniciarSesion: (token, usuario) => set({ token, usuario }),
+      cerrarSesion: () => set({ token: null, usuario: null }),
+    }),
+    {
+      name: 'scrummate-sesion',
+      storage: createJSONStorage(obtenerStorage),
+      partialize: (state) => ({ token: state.token, usuario: state.usuario }),
+    },
+  ),
+)
