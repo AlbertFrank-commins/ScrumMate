@@ -49,14 +49,14 @@ export interface Epica {
 export interface Historia {
   id: string
   titulo: string
-  descripcion?: string
+  descripcion?: string | null
   prioridad: Prioridad
-  puntos?: number
+  puntos?: number | null
   estado: EstadoHistoria
   ordenBacklog: number
-  epicaId?: string
-  sprintId?: string
-  asignadoAId?: string
+  epicaId?: string | null
+  sprintId?: string | null
+  asignadoAId?: string | null
 }
 
 export interface Criterio {
