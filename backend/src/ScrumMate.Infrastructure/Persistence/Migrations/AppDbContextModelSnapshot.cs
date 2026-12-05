@@ -391,6 +391,10 @@ namespace ScrumMate.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("modelo");
 
+                    b.Property<Guid?>("ObjetivoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("objetivo_id");
+
                     b.Property<Guid>("ProyectoId")
                         .HasColumnType("uuid")
                         .HasColumnName("proyecto_id");
@@ -411,11 +415,11 @@ namespace ScrumMate.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_sugerencias_ia");
 
-                    b.HasIndex("ProyectoId")
-                        .HasDatabaseName("ix_sugerencias_ia_proyecto_id");
-
                     b.HasIndex("UsuarioId")
                         .HasDatabaseName("ix_sugerencias_ia_usuario_id");
+
+                    b.HasIndex("ProyectoId", "Tipo")
+                        .HasDatabaseName("ix_sugerencias_ia_proyecto_id_tipo");
 
                     b.ToTable("sugerencias_ia", (string)null);
                 });

@@ -146,6 +146,43 @@ La IA corre en local con **Ollama** (modelo `qwen2.5:3b` por defecto). Ninguna p
 - `FilePromptRepository` lee `prompts/<nombre>.vN.md`, quita la cabecera `---` y reemplaza `{{variable}}`. Si falta una variable, falla en lugar de enviar el prompt incompleto. Una prueba unitaria comprueba que las 5 plantillas reales usan exactamente las variables que declaran.
 - `LlmRespuestaValidator` acepta JSON envuelto en ```` ```json ```` o con texto alrededor y no distingue mayúsculas en los campos. Exige que los textos obligatorios no vengan vacíos y que las listas existan; el error indica el campo, por ejemplo `criterios[1].cuando`.
 
+### Asistente de IA: funciones (implementado)
+
+| Método | Ruta | Rol | Cuerpo | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/proyectos/{id}/ia/historias` | Product Owner | `{ idea }` (10 a 2000 caracteres) | 200 `{ sugerenciaId, historias: [{ titulo, comoUn, quiero, para, prioridad }] }` |
+| POST | `/api/v1/historias/{id}/ia/criterios` | Product Owner | — | 200 `{ sugerenciaId, criterios: [{ dado, cuando, entonces }] }` |
+| POST | `/api/v1/historias/{id}/ia/estimacion` | Miembro | — | 200 `{ sugerenciaId, puntos, justificacion }` |
+| POST | `/api/v1/sprints/{id}/ia/resumen` | Miembro | — | 200 `{ sugerenciaId, avance, bloqueos, riesgos, recomendacion }` |
+| POST | `/api/v1/proyectos/{id}/ia/chat` | Miembro | `{ pregunta }` | 200 `text/event-stream` |
+| POST | `/api/v1/ia/sugerencias/{id}/aceptar` | PO (historias, criterios) · miembro (estimación) | `{ salidaEditadaJson? }` o vacío | 200 `{ sugerenciaId, tipo, idsCreados, puntosAplicados }` · 400 · 409 |
+| POST | `/api/v1/ia/sugerencias/{id}/rechazar` | Miembro | — | 204 · 409 |
+
+**RN-10: sugerir no es guardar.**
+- Cada respuesta del modelo se guarda en `sugerencias_ia` como **pendiente** (`aceptada = null`), con el modelo, el tiempo que tardó y, si aplica, la historia o el sprint (`objetivo_id`).
+- El backlog no cambia hasta llamar a `aceptar`:
+  - **Historias**: se crean al final del backlog. La descripción es "Como {comoUn}, quiero {quiero} para {para}.".
+  - **Criterios**: se agregan a la historia.
+  - **Estimación**: estima la historia, con RN-04.
+- `salidaEditadaJson` es la versión que el usuario revisó, por ejemplo `JSON.stringify({ historias })` con solo las que eligió. Pasa por las mismas reglas que la respuesta del modelo; si no las cumple, responde 400 y no se crea nada.
+- Una sugerencia aceptada o rechazada no se vuelve a aceptar (409 RN-10). El resumen y el chat son informativos (409 `SUGERENCIA-NO-ACEPTABLE`).
+
+**Calidad de las respuestas:**
+- El servicio pide JSON al modelo y lo valida.
+- Si no sirve (campo vacío, lista vacía, puntos fuera de 1-2-3-5-8-13-21), **reintenta una vez** explicándole el error. Si tampoco sirve, responde 502 y no guarda nada.
+- Recorta los textos largos al máximo de cada campo y se queda con un máximo de 6 historias y 5 criterios.
+
+**Contexto que recibe el modelo:**
+- Historias: nombre y descripción del proyecto, más la idea.
+- Criterios y estimación: título, descripción y criterios de la historia.
+- Resumen: meta, fechas y, por cada historia, estado, puntos y días en su estado actual (según `historial_estados`).
+- Chat: sprint activo y sus puntos, historias por estado y las primeras 40 historias del proyecto. Solo datos del proyecto: el modelo es local y nada sale de la máquina.
+
+**Chat en streaming (SSE):**
+- Cada fragmento llega como `data: "<texto en JSON>"` y el final como `data: [DONE]`.
+- Los errores antes del primer fragmento (400, 403, 503) llegan como ProblemDetails normales. Si Ollama se cae a mitad de respuesta, llega un último fragmento "[El asistente se interrumpió: …]" y luego `[DONE]`.
+- La respuesta lleva `X-Accel-Buffering: no` para que Nginx no la acumule.
+
 ### Errores de formato (400)
 
 Si el cuerpo no se puede leer (JSON mal formado, un enum que no existe como `"Volando"`, una fecha imposible o un cuerpo vacío), la API responde 400 con el mismo formato y en español:

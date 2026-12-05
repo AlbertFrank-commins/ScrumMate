@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using ScrumMate.Application.Common.Interfaces;
 using ScrumMate.Domain.Entities;
 
@@ -12,15 +13,9 @@ public sealed class SugerenciaIaRepository : ISugerenciaIaRepository
         _db = db;
     }
 
-    public Task<SugerenciaIa?> ObtenerPorIdAsync(Guid id, CancellationToken ct = default)
-    {
-        // TODO (Albert)
-        throw new NotImplementedException(nameof(ObtenerPorIdAsync));
-    }
+    public Task<SugerenciaIa?> ObtenerPorIdAsync(Guid id, CancellationToken ct = default) =>
+        _db.SugerenciasIa.FirstOrDefaultAsync(s => s.Id == id, ct);
 
-    public Task AgregarAsync(SugerenciaIa sugerencia, CancellationToken ct = default)
-    {
-        // TODO (Albert)
-        throw new NotImplementedException(nameof(AgregarAsync));
-    }
+    public async Task AgregarAsync(SugerenciaIa sugerencia, CancellationToken ct = default) =>
+        await _db.SugerenciasIa.AddAsync(sugerencia, ct);
 }

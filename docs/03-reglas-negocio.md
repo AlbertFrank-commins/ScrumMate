@@ -15,7 +15,7 @@ Cada regla lanza una `ReglaNegocioException` con su código; la API responde **4
 | RN-07 | Una historia pasa a Hecho solo desde En revisión y con todos sus criterios cumplidos | `Historia.CambiarEstado()` y `Historia.MarcarCriterio()` | **Implementada** |
 | RN-08 | La fecha de fin del sprint es posterior a la de inicio y dura de 1 a 4 semanas (7 a 28 días contando ambos) | `Sprint.Crear()` + check `ck_sprints_fechas` | **Implementada** |
 | RN-09 | Un proyecto siempre tiene al menos un Product Owner | `Proyecto.QuitarMiembro()` y `Proyecto.CambiarRolMiembro()` | **Implementada** |
-| RN-10 | Las sugerencias de la IA no se guardan como datos hasta que el usuario las acepta | Caso de uso `AceptarSugerencia` | Pendiente (commit 11) |
+| RN-10 | Las sugerencias de la IA no se guardan como datos hasta que el usuario las acepta | `AsistenteIaService` (solo guarda la sugerencia) + `AceptarSugerencia` + `SugerenciaIa.Aceptar()` | **Implementada** |
 
 ## Reglas complementarias
 
@@ -41,6 +41,9 @@ Cada regla lanza una `ReglaNegocioException` con su código; la API responde **4
 | — | En una historia en Hecho no se desmarcan criterios; primero se reabre (RN-07) | 409 |
 | — | Una historia en Hecho se puede reabrir moviéndola a otra columna | — |
 | — | Una historia sin criterios puede pasar de En revisión a Hecho | — |
+| RN-10 | Una sugerencia ya aceptada o rechazada no se puede volver a aceptar | 409 |
+| SUGERENCIA-NO-ACEPTABLE | El resumen de sprint y el chat son informativos: no se aceptan | 409 |
+| — | Aceptar historias o criterios sugeridos exige Product Owner; aceptar una estimación, ser miembro | 403 |
 
 ## Ejemplos
 
@@ -53,6 +56,10 @@ Cada regla lanza una `ReglaNegocioException` con su código; la API responde **4
 **RN-07.** Ezequiel mueve "Login" de Por hacer a Hecho y la API responde 409: primero debe pasar por En revisión.
 - Ya en En revisión, si falta un criterio por cumplir, responde 409 "Faltan 1 criterio(s) de aceptación por cumplir."
 - Cuando marca todos los criterios, la historia pasa a Hecho. Cada movimiento queda en el historial con quién lo hizo y cuándo.
+
+**RN-10.** Albert pide a la IA historias para "inicio de sesión". La IA propone 3, pero el backlog no cambia.
+- Albert edita una, descarta dos y pulsa Aceptar: solo entonces se crea 1 historia.
+- Si vuelve a pulsar Aceptar, la API responde 409 "Esta sugerencia ya fue aceptada." y no se duplica nada.
 
 **RN-05.** Si Eliana intenta meter en el sprint una historia sin estimar, la API responde 409 con "La historia no tiene puntos. Estímala antes de agregarla al sprint."
 
