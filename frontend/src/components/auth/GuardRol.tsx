@@ -1,13 +1,18 @@
 import type { ReactNode } from 'react'
-import type { Accion } from '../../lib/permisos'
+import { puede, type Accion } from '../../lib/permisos'
+import { useProyectoStore } from '../../store/proyectoStore'
 
 interface GuardRolProps {
   accion: Accion
   children: ReactNode
+  fallback?: ReactNode
 }
 
-/** Muestra children solo si el rol actual puede hacer la acción. */
-export default function GuardRol({ children }: GuardRolProps) {
-  // TODO (Eliana): usar puede(useProyectoStore().rolActual, accion) y devolver null si no puede.
+/** Muestra children solo si el rol actual puede hacer la acción; opcionalmente muestra fallback. */
+export default function GuardRol({ accion, children, fallback = null }: GuardRolProps) {
+  const rolActual = useProyectoStore((state) => state.rolActual)
+  if (!puede(rolActual, accion)) {
+    return <>{fallback}</>
+  }
   return <>{children}</>
 }

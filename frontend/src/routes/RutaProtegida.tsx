@@ -1,7 +1,11 @@
-import { Outlet } from 'react-router-dom'
+import { Navigate, Outlet } from 'react-router-dom'
+import { useSesionStore } from '../store/sesionStore'
 
 /** Redirige a /login si no hay sesión. */
 export default function RutaProtegida() {
-  // TODO (Eliana): si !useSesionStore().token → <Navigate to="/login" replace />
+  const token = useSesionStore((state) => state.token)
+  if (!token) {
+    return <Navigate to="/login" replace />
+  }
   return <Outlet />
 }
