@@ -14,6 +14,7 @@ using ScrumMate.Infrastructure.Auth;
 using ScrumMate.Infrastructure.IA;
 using ScrumMate.Infrastructure.Persistence;
 using Serilog;
+using Serilog.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -91,7 +92,10 @@ builder.Services.AddCors(options => options.AddPolicy("web", policy => policy
 var app = builder.Build();
 
 // El log de peticiones va primero para registrar el código final (400, 401, 409...) que deja el middleware de errores.
-app.UseSerilogRequestLogging();
+app.UseSerilogRequestLogging(opciones => opciones.GetLevel = (contexto, _, ex) =>
+    ex is not null || (contexto.Response.StatusCode >= 500 && contexto.Response.StatusCode is not (502 or 503))
+        ? LogEventLevel.Error
+        : contexto.Response.StatusCode is 502 or 503 ? LogEventLevel.Warning : LogEventLevel.Information);
 app.UseMiddleware<ManejoErroresMiddleware>();
 
 app.UseSwagger();
