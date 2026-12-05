@@ -14,7 +14,9 @@ public sealed class SugerenciaIaConfiguration : IEntityTypeConfiguration<Sugeren
         builder.Property(x => x.Tipo).HasConversion<short>();
         builder.Property(x => x.Entrada).IsRequired();
         builder.Property(x => x.SalidaJson).HasColumnType("jsonb").IsRequired();
-        builder.Property(x => x.Modelo).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.Modelo).HasMaxLength(SugerenciaIa.ModeloMaximo).IsRequired();
+        builder.Property(x => x.ObjetivoId);
+        builder.HasIndex(x => new { x.ProyectoId, x.Tipo });
 
         builder.HasOne<Proyecto>().WithMany().HasForeignKey(x => x.ProyectoId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<Usuario>().WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Restrict);

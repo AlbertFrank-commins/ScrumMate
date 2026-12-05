@@ -173,3 +173,42 @@ Authorization: Bearer {{token}}
 
 ### 30. Salud de la API y sus dependencias (sin token)
 GET http://localhost:5080/health/ready
+
+### 31. IA: proponer historias desde una idea (Product Owner). No guarda nada todavía (RN-10)
+# @name sugerirHistorias
+POST {{api}}/proyectos/{{proyectoId}}/ia/historias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "idea": "Quiero que los usuarios puedan iniciar sesión y recuperar su contraseña" }
+
+### 32. Aceptar la sugerencia: ahora sí crea las historias (cuerpo vacío = tal cual)
+POST {{api}}/ia/sugerencias/{{sugerirHistorias.response.body.sugerenciaId}}/aceptar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### 33. IA: proponer criterios para una historia (Product Owner)
+POST {{api}}/historias/{{historiaId}}/ia/criterios
+Authorization: Bearer {{token}}
+
+### 34. IA: sugerir estimación (cualquier miembro)
+POST {{api}}/historias/{{historiaId}}/ia/estimacion
+Authorization: Bearer {{token}}
+
+### 35. IA: resumen del sprint
+POST {{api}}/sprints/{{sprintId}}/ia/resumen
+Authorization: Bearer {{token}}
+
+### 36. IA: chat del proyecto (respuesta en streaming, termina con data: [DONE])
+POST {{api}}/proyectos/{{proyectoId}}/ia/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Accept: text/event-stream
+
+{ "pregunta": "¿Cómo va el sprint y qué historias faltan por terminar?" }
+
+### 37. Rechazar una sugerencia (reemplaza el id)
+POST {{api}}/ia/sugerencias/00000000-0000-0000-0000-000000000000/rechazar
+Authorization: Bearer {{token}}

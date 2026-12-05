@@ -19,11 +19,13 @@ public class OllamaProviderTests
         public ServidorFalso(Func<HttpRequestMessage, HttpResponseMessage> responder) => _responder = responder;
 
         public string? Ruta { get; private set; }
+        public long? Longitud { get; private set; }
         public JsonElement Cuerpo { get; private set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Ruta = request.RequestUri!.AbsolutePath;
+            Longitud = request.Content?.Headers.ContentLength;
             if (request.Content is not null)
             {
                 Cuerpo = JsonDocument.Parse(await request.Content.ReadAsStringAsync(cancellationToken)).RootElement.Clone();
@@ -52,6 +54,7 @@ public class OllamaProviderTests
 
         respuesta.Should().Be("{\"puntos\":3}");
         servidor.Ruta.Should().Be("/api/chat");
+        servidor.Longitud.Should().BeGreaterThan(0, "el cuerpo se envía con Content-Length, no en chunked");
         servidor.Cuerpo.GetProperty("model").GetString().Should().Be("qwen2.5:3b");
         servidor.Cuerpo.GetProperty("stream").GetBoolean().Should().BeFalse();
         servidor.Cuerpo.GetProperty("format").GetString().Should().Be("json");

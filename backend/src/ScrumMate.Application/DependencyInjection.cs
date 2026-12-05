@@ -16,6 +16,7 @@ public static class DependencyInjection
         {
             cfg.RegisterServicesFromAssembly(assembly);
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+            cfg.AddOpenStreamBehavior(typeof(StreamValidationBehavior<,>));
         });
         services.AddValidatorsFromAssembly(assembly);
         services.AddScoped<IAsistenteIaService, AsistenteIaService>();

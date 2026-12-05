@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
@@ -116,7 +117,12 @@ public sealed class OllamaProvider : ILlmProvider
         HttpResponseMessage respuesta;
         try
         {
-            using var mensaje = new HttpRequestMessage(HttpMethod.Post, "api/chat") { Content = JsonContent.Create(cuerpo, options: Json) };
+            // Cuerpo completo con Content-Length (no "chunked"): lo aceptan Ollama y cualquier proxy delante de él.
+            var json = JsonSerializer.Serialize(cuerpo, Json);
+            using var mensaje = new HttpRequestMessage(HttpMethod.Post, "api/chat")
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json"),
+            };
             respuesta = await _http.SendAsync(mensaje, completado, ct);
         }
         catch (HttpRequestException ex)
