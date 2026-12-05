@@ -8,4 +8,5 @@ resources:
   - ollama.yaml
   - api.yaml
   - web.yaml
+  - jobs.yaml
   - ingress.yaml

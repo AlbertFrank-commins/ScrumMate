@@ -1,0 +1,51 @@
+# Módulo C (Ezequiel). Tareas que se ejecutan una vez en cada despliegue.
+# Los Jobs no se pueden modificar: el pipeline los borra antes de volver a aplicarlos.
+
+# 1. Aplica las migraciones de la base de datos antes de actualizar la API.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migraciones
+spec:
+  backoffLimit: 6          # reintenta mientras PostgreSQL arranca
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: { app: migraciones }
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migraciones
+          image: ghcr.io/albertfrank-commins/scrummate-migraciones:develop
+          envFrom:
+            - secretRef: { name: scrummate-secret }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+---
+# 2. Descarga el modelo de IA en el volumen de Ollama (equivale a ollama-init en Compose).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ollama-modelo
+spec:
+  backoffLimit: 10         # reintenta hasta que Ollama responda
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: { app: ollama-modelo }
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: ollama-pull
+          image: ollama/ollama:latest
+          command: ["ollama", "pull"]
+          args: ["$(Ollama__Model)"]
+          env:
+            - name: OLLAMA_HOST
+              value: http://ollama:11434
+            - name: Ollama__Model
+              valueFrom: { configMapKeyRef: { name: scrummate-config, key: Ollama__Model } }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 500m, memory: 256Mi }
