@@ -60,6 +60,6 @@ Pruebas automáticas vueltas a ejecutar el 2026-12-09 sobre el commit exacto, si
 
 - [x] Albert
 - [ ] Eliana
-- [ ] Ezequiel
+- [x] Ezequiel
 
 _Eliana y Ezequiel marcan su casilla al aprobar el PR que agrega este RFC._

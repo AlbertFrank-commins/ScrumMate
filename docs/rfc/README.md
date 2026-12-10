@@ -15,5 +15,10 @@ Un RFC por cada cambio que afecte al contrato de la API, a la base de datos, a l
 | [RFC-A-09](RFC-A-09-ia-asistente.md) | IA: asistente (historias, criterios, estimación, resumen y chat) | A | Aprobado (retroactivo) | `7652b0a` |
 | [RFC-A-10](RFC-A-10-pruebas-integracion.md) | Pruebas de integración contra PostgreSQL y salud de la base de datos | A | En discusión | este PR |
 | [RFC-B-01](RFC-B-01-frontend-modulo-b.md) | Frontend completo del Módulo B | B | En discusión | `ad87b66` |
+| [RFC-C-01](RFC-C-01-pruebas-e2e.md) | Pruebas E2E con Playwright (E2E-01 a E2E-06) | C | En discusión | `b11f254` + este PR |
+| [RFC-C-02](RFC-C-02-despliegue-kind-y-release.md) | Despliegue en kind, migraciones como Job y release automatizado | C | En discusión | `1ec89d2`, `3a1d3a3`, `69d88e6`, `a60b51e`, `4f1f5d0` |
+| [RFC-C-03](RFC-C-03-resultados-pruebas-en-ci.md) | Resultados de pruebas como artefacto en el CI y campo RFC en la plantilla de PR | C | En discusión | este PR |
+| [RFC-C-04](RFC-C-04-documentacion-modulo-c.md) | Documentación del Módulo C y actas de sprint | C | En discusión | `0e8bf71`, `6732ecb`, `c37cb65` + este PR |
+| [RFC-C-05](RFC-C-05-docker-compose-y-ci.md) | Docker Compose, Nginx, cobertura y publicación en GHCR | C | Aprobado (retroactivo) | PR #9 y PR #15 |
 
-**Numeración:** `RFC-<módulo>-<número>`. Los siguientes del Módulo A empiezan en RFC-A-11.
+**Numeración:** `RFC-<módulo>-<número>`. Los siguientes del Módulo A empiezan en RFC-A-11 y los del Módulo C en RFC-C-06.
