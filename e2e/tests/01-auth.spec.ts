@@ -7,7 +7,7 @@ test.describe('E2E-01 Registro e inicio de sesión', () => {
 
     // 1. Registro: al terminar vuelve a /login con el aviso de cuenta creada
     await registrar(page, usuario)
-    await expect(page.getByRole('status')).toContainText('Cuenta creada correctamente')
+    await expect(page.getByRole('status').filter({ hasText: 'Cuenta creada correctamente' })).toBeVisible()
 
     // 2. Primer inicio de sesión
     await iniciarSesion(page, usuario)
