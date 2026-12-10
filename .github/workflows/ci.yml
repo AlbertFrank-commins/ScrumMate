@@ -26,7 +26,16 @@ jobs:
       - run: dotnet restore backend/ScrumMate.sln
       - run: dotnet format backend/ScrumMate.sln --verify-no-changes --no-restore
       - run: dotnet build backend/ScrumMate.sln --no-restore -c Release
-      - run: dotnet test backend/ScrumMate.sln --no-build -c Release --collect:"XPlat Code Coverage" --results-directory TestResults
+      - name: Pruebas del backend
+        run: dotnet test backend/ScrumMate.sln --no-build -c Release --collect:"XPlat Code Coverage" --results-directory TestResults --logger "trx;LogFilePrefix=resultados"
+      # Log de pruebas: un archivo .trx por proyecto de pruebas, descargable desde la ejecución
+      - name: Publicar resultados de pruebas del backend
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-pruebas-backend
+          path: TestResults/**/*.trx
+          retention-days: 30
       # Reporte de cobertura: resumen en la página del job y reporte HTML descargable
       - name: Generar reporte de cobertura
         if: always()
@@ -45,6 +54,7 @@ jobs:
           name: cobertura-backend
           path: coverage-report
           retention-days: 14
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -60,7 +70,16 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - name: Pruebas del frontend
+        run: npm test -- --reporter=default --reporter=junit --outputFile.junit=test-results/junit.xml
+      # Log de pruebas: reporte JUnit de Vitest, descargable desde la ejecución
+      - name: Publicar resultados de pruebas del frontend
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-pruebas-frontend
+          path: frontend/test-results/junit.xml
+          retention-days: 30
       - run: npm run build
 
   docker:
