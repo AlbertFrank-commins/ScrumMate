@@ -119,3 +119,4 @@ Cada commit nuevo añade aquí una fila con el resultado de sus pruebas y su RFC
 | Fecha | Commit | Módulo | RFC | Backend | Frontend | E2E | Evidencia |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | _este commit_ | A | RFC-A-01 a A-09 | 175 ✅ · 2 ⏸ · 0 ❌ | 88 ✅ | 6 ⏸ | Secciones 1 a 3 |
+| 2026-12-09 | _este commit_ (`test(api)`) | A | [RFC-A-10](rfc/RFC-A-10-pruebas-integracion.md) | Unit 175 ✅ · Integración 28 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-10 § Evidencia |
