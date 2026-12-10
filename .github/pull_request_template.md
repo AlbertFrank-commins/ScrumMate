@@ -2,6 +2,8 @@
 
 <!-- Una o dos frases. -->
 
+RFC: docs/rfc/RFC-
+
 Closes #
 
 ## Módulo
@@ -17,6 +19,8 @@ Closes #
 - [ ] Pruebas nuevas para la lógica agregada
 - [ ] Documentación del módulo actualizada si cambió algo visible
 - [ ] Si cambia el contrato de la API, el esquema de BD o un prompt: lo indico aquí abajo
+- [ ] RFC del cambio: `docs/rfc/RFC-…` (agregado al índice `docs/rfc/README.md`)
+- [ ] Fila nueva en la sección 5 de `docs/12-log-pruebas.md` con el resultado de las pruebas
 
 ## Cambios de contrato / BD / prompts
 
