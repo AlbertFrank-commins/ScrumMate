@@ -79,9 +79,10 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-// /health: la API está viva (sin dependencias). /health/ready: además revisa Ollama.
-// TODO (Albert, commit 12): chequeo de PostgreSQL en /health/ready.
+// /health: la API está viva (sin dependencias).
+// /health/ready: PostgreSQL (Unhealthy → 503 si no responde) y Ollama (Degraded → 200 si no responde).
 builder.Services.AddHealthChecks()
+    .AddCheck<PostgresHealthCheck>("postgres", tags: ["ready"])
     .AddCheck<OllamaHealthCheck>("ollama", tags: ["ready"]);
 
 builder.Services.AddCors(options => options.AddPolicy("web", policy => policy

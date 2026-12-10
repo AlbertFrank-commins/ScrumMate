@@ -1,0 +1,6 @@
+{
+  "avance": "Se terminó una de las dos historias comprometidas.",
+  "bloqueos": [],
+  "riesgos": ["Queda poco tiempo para la historia en progreso."],
+  "recomendacion": "Priorizar la revisión de la historia pendiente."
+}
