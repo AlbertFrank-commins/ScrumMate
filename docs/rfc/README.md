@@ -1,0 +1,19 @@
+# RFC (Request for Comments)
+
+Un RFC por cada cambio que afecte al contrato de la API, a la base de datos, a los prompts o a más de un módulo. Se escribe con la plantilla `RFC-000-plantilla.md`, se discute en el PR y cada integrante marca su voto.
+
+| RFC | Título | Módulo | Estado | Commit(s) |
+| --- | --- | --- | --- | --- |
+| [RFC-A-01](RFC-A-01-base-api-y-base-de-datos.md) | Base de la API y esquema de la base de datos | A | Aprobado (retroactivo) | `70487e4`, `b84684d` |
+| [RFC-A-02](RFC-A-02-autenticacion.md) | Registro, inicio de sesión y usuario actual | A | Aprobado (retroactivo) | `db7baef` |
+| [RFC-A-03](RFC-A-03-proyectos-y-miembros.md) | Proyectos, miembros y roles | A | Aprobado (retroactivo) | `5d00eed`, `fbcb2ce` |
+| [RFC-A-04](RFC-A-04-backlog.md) | Backlog: épicas, historias, criterios y estimación | A | Aprobado (retroactivo) | `03fbcef` |
+| [RFC-A-05](RFC-A-05-sprints.md) | Sprints: planificar, iniciar y cerrar | A | Aprobado (retroactivo) | `fb7235e` |
+| [RFC-A-06](RFC-A-06-kanban.md) | Tablero Kanban, cambio de estado e historial | A | Aprobado (retroactivo) | `31b18e2` |
+| [RFC-A-07](RFC-A-07-reportes.md) | Reportes: burndown, velocidad y resumen por estado | A | Aprobado (retroactivo) | `85194ca` |
+| [RFC-A-08](RFC-A-08-ia-conexion-ollama.md) | IA: conexión con Ollama y plantillas de prompts | A | Aprobado (retroactivo) | `5bba2f5` |
+| [RFC-A-09](RFC-A-09-ia-asistente.md) | IA: asistente (historias, criterios, estimación, resumen y chat) | A | Aprobado (retroactivo) | `7652b0a` |
+| [RFC-A-10](RFC-A-10-pruebas-integracion.md) | Pruebas de integración contra PostgreSQL y salud de la base de datos | A | En discusión | este PR |
+| [RFC-B-01](RFC-B-01-frontend-modulo-b.md) | Frontend completo del Módulo B | B | En discusión | `ad87b66` |
+
+**Numeración:** `RFC-<módulo>-<número>`. Los siguientes del Módulo A empiezan en RFC-A-11.
