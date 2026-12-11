@@ -63,6 +63,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             ["ConnectionStrings:Default"] = _cadena,
             ["Serilog:MinimumLevel:Default"] = "Warning",
+            ["Demo:Sembrar"] = "false",
         }));
         builder.ConfigureTestServices(services =>
         {
