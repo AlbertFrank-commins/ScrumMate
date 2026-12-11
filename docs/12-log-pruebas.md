@@ -120,4 +120,5 @@ Cada commit nuevo añade aquí una fila con el resultado de sus pruebas y su RFC
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 | `fb4d540` (`docs(rfc)`) | A | RFC-A-01 a A-09 | 175 ✅ · 2 ⏸ · 0 ❌ | 88 ✅ | 6 ⏸ | Secciones 1 a 3 |
 | 2026-12-09 | `4607d74` (`test(api)`) | A | [RFC-A-10](rfc/RFC-A-10-pruebas-integracion.md) | Unit 175 ✅ · Integración 28 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-10 § Evidencia |
-| 2026-12-10 | _este commit_ (`feat(api)`) | A | [RFC-A-11](rfc/RFC-A-11-datos-demo.md) | Unit 175 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-11 § Evidencia |
+| 2026-12-10 | `4a53c11` (`feat(api)`) | A | [RFC-A-11](rfc/RFC-A-11-datos-demo.md) | Unit 175 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-11 § Evidencia |
+| 2026-12-10 | _este commit_ (`test(api)`) | A | [RFC-A-12](rfc/RFC-A-12-cobertura-application.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ · Application 88,9 % | sin cambios | sin cambios | RFC-A-12 § Evidencia |

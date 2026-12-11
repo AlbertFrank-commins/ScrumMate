@@ -14,7 +14,8 @@ Un RFC por cada cambio que afecte al contrato de la API, a la base de datos, a l
 | [RFC-A-08](RFC-A-08-ia-conexion-ollama.md) | IA: conexión con Ollama y plantillas de prompts | A | Aprobado (retroactivo) | `5bba2f5` |
 | [RFC-A-09](RFC-A-09-ia-asistente.md) | IA: asistente (historias, criterios, estimación, resumen y chat) | A | Aprobado (retroactivo) | `7652b0a` |
 | [RFC-A-10](RFC-A-10-pruebas-integracion.md) | Pruebas de integración contra PostgreSQL y salud de la base de datos | A | Integrado (votos en el PR #20) | `4607d74` |
-| [RFC-A-11](RFC-A-11-datos-demo.md) | Datos de demostración (DbSeeder) | A | En discusión | este PR |
+| [RFC-A-11](RFC-A-11-datos-demo.md) | Datos de demostración (DbSeeder) | A | Integrado | `4a53c11` |
+| [RFC-A-12](RFC-A-12-cobertura-application.md) | Cobertura mínima del 70 % en Application y resultados de pruebas en CI | A, C | En discusión | este PR |
 | [RFC-B-01](RFC-B-01-frontend-modulo-b.md) | Frontend completo del Módulo B | B | En discusión | `ad87b66` |
 
-**Numeración:** `RFC-<módulo>-<número>`. Los siguientes del Módulo A empiezan en RFC-A-12.
+**Numeración:** `RFC-<módulo>-<número>`. Los siguientes del Módulo A empiezan en RFC-A-13.
