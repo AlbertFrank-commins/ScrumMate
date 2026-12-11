@@ -90,6 +90,16 @@ dotnet test
 dotnet run --project src/ScrumMate.Api   # http://localhost:5080/swagger
 ```
 
+**Usuarios de demostración** (se crean solos la primera vez que arranca la API en `Development`, con `Demo:Sembrar=true`):
+
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| Product Owner | `po@demo.scrummate.local` | `Demo1234` |
+| Scrum Master | `sm@demo.scrummate.local` | `Demo1234` |
+| Desarrollador | `dev@demo.scrummate.local` | `Demo1234` |
+
+Traen el proyecto **ScrumMate (demo)** con un sprint cerrado, uno activo y uno planificado. Para empezar desde cero: `docker compose down -v` (borra la base).
+
 **Frontend en local:**
 
 ```bash
