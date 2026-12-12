@@ -80,7 +80,8 @@ function SeccionHistorias({
 
 export default function ListaBacklog({ historias, epicas, miembrosNombres, onReordenar }: ListaBacklogProps) {
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    // distance: 5 → un clic abre la historia; el arrastre empieza al mover el mouse (#27)
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 

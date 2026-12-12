@@ -174,13 +174,13 @@ Las 6 pruebas de `e2e/tests/` están implementadas ([RFC-C-01](rfc/RFC-C-01-prue
 | ID | Escenario | Resultado en E2E #18 |
 | --- | --- | --- |
 | E2E-01 | Registro, cierre de sesión, ruta protegida y contraseña incorrecta (2 pruebas) | ✅ ✅ |
-| E2E-02 | Proyecto, 3 historias y estimación 3, 5 y 8 | ✅ (abre el detalle con Enter hasta que se corrija #27) |
+| E2E-02 | Proyecto, 3 historias y estimación 3, 5 y 8 | ✅ (abría el detalle con Enter hasta que se corrigió #27 en RFC-B-03; ahora usa clic) |
 | E2E-03 | Sprint: crear, planificar, iniciar, arrastrar en el Kanban hasta Hecho y cerrar | ✅ |
 | E2E-04 | RN-01: no se inicia un segundo sprint activo | ✅ |
 | E2E-05 | Asistente IA: generar, aceptar y ver en el backlog | ⏸ se omite sin modelo; se ejecuta en local con `docker compose up -d ollama-init` |
 | E2E-06 | Permisos del Desarrollador | ✅ |
 
-Defecto encontrado: [#27](https://github.com/AlbertFrank-commins/ScrumMate/issues/27) · `ListaBacklog.tsx` usa `PointerSensor` sin `distance`, así que el clic se toma como arrastre (el Kanban ya usa `distance: 5`).
+Defecto encontrado: [#27](https://github.com/AlbertFrank-commins/ScrumMate/issues/27) · `ListaBacklog.tsx` usa `PointerSensor` sin `distance`, así que el clic se toma como arrastre (el Kanban ya usa `distance: 5`). **Corregido** en [RFC-B-03](rfc/RFC-B-03-clic-en-el-backlog.md): misma distancia en el backlog y E2E-02 vuelve a usar el clic.
 
 ## 4. Ejecuciones en CI (evidencia del pipeline)
 
@@ -219,4 +219,5 @@ Cada commit nuevo añade aquí una fila con el resultado de sus pruebas y su RFC
 | 2026-12-11 | `dba8531` (`test(e2e)`) | C | [RFC-C-01](rfc/RFC-C-01-pruebas-e2e.md) a [RFC-C-05](rfc/RFC-C-05-docker-compose-y-ci.md) | sin cambios | sin cambios | **6 ✅ · 0 ❌ · 1 ⏸** ([E2E #18](https://github.com/AlbertFrank-commins/ScrumMate/actions/runs/48923163698)) | Sección 3; defecto #27 para el Módulo B |
 | 2026-12-12 | `830eb44` (`fix(ia)`) | A | [RFC-A-16](rfc/RFC-A-16-correcciones-ia-prueba-manual.md) | Unit 229 ✅ (4 nuevas) · Integración 31 ✅ · 0 ❌ | 99 ✅ (código unido) | sin cambios | RFC-A-16 § Evidencia; A-01 y A-02 |
 | 2026-12-12 | `87861e4` (`docs`) | Todos | [RFC-A-17](rfc/RFC-A-17-documentos-tras-integracion.md) | Unit 229 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-17 § Evidencia; línea base `v0.3.0` |
-| 2026-12-12 | _este commit_ (`test(ia)`) | A | [RFC-A-16](rfc/RFC-A-16-correcciones-ia-prueba-manual.md) | sin cambios | sin cambios | sin cambios | Reprueba en la app: 5/5 ✅ (sección 2.2); A-01 y A-02 cerrados |
+| 2026-12-12 | `9ed18e5` (`test(ia)`) | A | [RFC-A-16](rfc/RFC-A-16-correcciones-ia-prueba-manual.md) | sin cambios | sin cambios | sin cambios | Reprueba en la app: 5/5 ✅ (sección 2.2); A-01 y A-02 cerrados |
+| 2026-12-12 | _este commit_ (`fix(web)`) | B | [RFC-B-03](rfc/RFC-B-03-clic-en-el-backlog.md) | sin cambios | 100 ✅ (1 nueva) · 0 ❌ · build y lint sin errores | E2E-02 pasa a usar clic (pendiente de ejecutar en Actions) | RFC-B-03 § Evidencia; cierra #27 |

@@ -23,6 +23,7 @@ Un RFC por cada cambio que afecte al contrato de la API, a la base de datos, a l
 | [RFC-A-17](RFC-A-17-documentos-tras-integracion.md) | Documentos cerrados después de integrar los tres módulos (v0.3.0) | A, B, C | En discusión | este PR |
 | [RFC-B-01](RFC-B-01-frontend-modulo-b.md) | Frontend completo del Módulo B | A, B, C | En votación (contrato verificado contra la API) | `ad87b66`, `9f58ef3` |
 | [RFC-B-02](RFC-B-02-correcciones-prueba-manual.md) | Correcciones del frontend encontradas en la prueba manual (B-01 a B-06) | B | En votación | `a41f558` |
+| [RFC-B-03](RFC-B-03-clic-en-el-backlog.md) | Un clic en el backlog abre la historia (defecto #27) | B, C | En discusión | este PR |
 | [RFC-C-01](RFC-C-01-pruebas-e2e.md) | Pruebas E2E con Playwright (E2E-01 a E2E-06) | C | En discusión | `b11f254`, `1890067`, `ffc1d35`, `dba8531` |
 | [RFC-C-02](RFC-C-02-despliegue-kind-y-release.md) | Despliegue en kind, migraciones como Job y release automatizado | C | En discusión | `1ec89d2`, `3a1d3a3`, `69d88e6`, `a60b51e`, `4f1f5d0` |
 | [RFC-C-03](RFC-C-03-resultados-pruebas-en-ci.md) | Resultados de pruebas como artefacto y cobertura mínima en el CI | A, C | En discusión | `2405272`, `0c57909` |
