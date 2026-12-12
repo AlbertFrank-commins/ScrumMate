@@ -52,7 +52,7 @@ Pruebas nuevas:
 - `AsistenteIaServiceTests.SugerirEstimacion_SinJustificacion_NoReintentaYUsaElTextoPorDefecto`: una sola llamada al modelo y el prompt ya no contiene el ejemplo vacío.
 - `AsistenteIaServiceTests.Chat_ConSprintActivo_IncluyeElPorcentajeDeAvanceCalculado`: 13 de 21 puntos dan "62 %".
 
-**Verificación manual pendiente:** repetir en la app, con Ollama y los usuarios demo, "Sugerir estimación" en 3 historias y la pregunta "¿Cómo va el sprint activo?" del chat, y anotar el resultado en la sección 2.1 del log.
+**Verificación manual (2026-12-12):** en la app, con Ollama y los usuarios demo, "Sugerir estimación" funcionó en 3 historias (puntos con justificación, sin 502), la estimación aceptada se aplicó, el chat respondió con el avance real de 38 % y la generación de historias siguió funcionando: 5 de 5 ✅ (`docs/12-log-pruebas.md`, sección 2.2).
 
 ## Votación del equipo
 

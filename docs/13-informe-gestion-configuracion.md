@@ -6,7 +6,7 @@
 
 ## 1. Resumen
 
-ScrumMate se gestionó con Git y GitHub desde el primer commit (2026-11-26): 57 commits de trabajo y 29 merges en `develop`, 3 líneas base publicadas (`v0.1.0`, `v0.2.0` y `v0.3.0`), 24 RFC y 7 ADR. Desde el commit 12 cada cambio entró por Pull Request con su RFC y su fila en el log de pruebas. Los tres módulos están integrados y probados (backend 229 + 31, frontend 99, E2E 6 ✅); para la entrega final falta repetir en la app la corrección de la IA, corregir el defecto #27 y crear `v1.0.0`.
+ScrumMate se gestionó con Git y GitHub desde el primer commit (2026-11-26): 57 commits de trabajo y 29 merges en `develop`, 3 líneas base publicadas (`v0.1.0`, `v0.2.0` y `v0.3.0`), 24 RFC y 7 ADR. Desde el commit 12 cada cambio entró por Pull Request con su RFC y su fila en el log de pruebas. Los tres módulos están integrados y probados (backend 229 + 31, frontend 99, E2E 6 ✅); la corrección de la IA se volvió a probar en la app (5 de 5); para la entrega final falta corregir el defecto #27 y crear `v1.0.0`.
 
 ## 2. Identificación de la configuración
 
@@ -83,7 +83,7 @@ Los enlaces a las ejecuciones de referencia de cada workflow están en [12-log-p
 | Backend integración | 31 | 31 aprobadas | RFC-A-10 y RFC-A-11 |
 | Cobertura Application | 88,9 % (95,9 % con integración) | Mínimo 70 %, comprobado en el CI | RFC-A-12 y RFC-C-03 |
 | Frontend | 99 en 24 archivos | 99 aprobadas | RFC-B-02 |
-| Prueba manual con usuarios demo | 14 funciones | 13 correctas; A-01 corregido después (RFC-A-16) | `docs/12-log-pruebas.md`, sección 2.1 |
+| Prueba manual con usuarios demo | 14 funciones | 14 correctas (A-01 corregido y vuelto a probar, sección 2.2) | `docs/12-log-pruebas.md`, sección 2.1 |
 | E2E | 6 escenarios (7 pruebas) | 6 ✅ · 1 ⏸ (IA sin modelo en CI) | `docs/12-log-pruebas.md`, sección 3 |
 
 El log registra la reejecución de las pruebas sobre cada commit del Módulo A y una fila por cada cambio nuevo de los tres módulos: ningún commit publicado tiene pruebas fallidas.
@@ -94,7 +94,7 @@ Lista de comprobación para aprobar `v1.0.0` (auditoría funcional y física):
 
 | Comprobación | Estado a 2026-12-12 |
 | --- | --- |
-| Los 7 módulos del MVP funcionan con Docker Compose | Cumple (prueba manual; falta repetir la estimación con IA tras RFC-A-16) |
+| Los 7 módulos del MVP funcionan con Docker Compose | Cumple (prueba manual de las 14 funciones y reprueba de la IA, secciones 2.1 y 2.2 del log) |
 | La versión se despliega en Kubernetes (kind) | Cumple (`cd-staging` y `release`) |
 | Todas las pruebas, incluidas E2E, en verde | Cumple (E2E-05 se ejecuta en local) |
 | Todos los elementos de configuración existen y no tienen `TODO` | Cumple |
@@ -115,8 +115,7 @@ Lista de comprobación para aprobar `v1.0.0` (auditoría funcional y física):
 
 ## 10. Pendientes para cerrar la gestión de configuración
 
-1. Repetir en la app, con Ollama, "Sugerir estimación" y el chat (RFC-A-16) y anotarlo en la sección 2.1 del log.
-2. Corregir #27 en el Módulo B.
-3. Votar los RFC abiertos: A-16, A-17, B-01, B-02 y C-01 a C-04.
-4. Rama `release/1.0.0`, PR a `main`, tag `v1.0.0`, pasar `[Sin publicar]` a `[1.0.0]` en el `CHANGELOG.md` y registrar la línea base LB-3 en el doc 11.
-5. Ensayo de la demo con el modelo ya descargado.
+1. Corregir #27 en el Módulo B.
+2. Votar los RFC abiertos: A-16, A-17, B-01, B-02 y C-01 a C-04.
+3. Rama `release/1.0.0`, PR a `main`, tag `v1.0.0`, pasar `[Sin publicar]` a `[1.0.0]` en el `CHANGELOG.md` y registrar la línea base LB-3 en el doc 11.
+4. Ensayo de la demo con el modelo ya descargado.
