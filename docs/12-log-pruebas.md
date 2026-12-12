@@ -123,4 +123,5 @@ Cada commit nuevo añade aquí una fila con el resultado de sus pruebas y su RFC
 | 2026-12-10 | `4a53c11` (`feat(api)`) | A | [RFC-A-11](rfc/RFC-A-11-datos-demo.md) | Unit 175 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-11 § Evidencia |
 | 2026-12-10 | `3fb1868` (`test(api)`) | A | [RFC-A-12](rfc/RFC-A-12-cobertura-application.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ · Application 88,9 % | sin cambios | sin cambios | RFC-A-12 § Evidencia |
 | 2026-12-11 | `aca7984` (`docs(api)`) | A | [RFC-A-13](rfc/RFC-A-13-documentacion-tecnica.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-13 § Evidencia |
-| 2026-12-11 | _este commit_ (`docs(adr)`) | A | [RFC-A-14](rfc/RFC-A-14-adr-y-plantilla-pr.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-14 § Evidencia |
+| 2026-12-11 | `7337db3` (`docs(adr)`) | A | [RFC-A-14](rfc/RFC-A-14-adr-y-plantilla-pr.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-14 § Evidencia |
+| 2026-12-11 | _este commit_ (`docs`) | Todos | [RFC-A-15](rfc/RFC-A-15-prd-changelog-informe.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-15 § Evidencia |
