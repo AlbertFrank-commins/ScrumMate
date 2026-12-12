@@ -157,4 +157,46 @@ public class AsistenteIaServiceTests
         guardada.SalidaJson.Should().Be("{\"respuesta\":\"El sprint va bien.\"}");
         _unitOfWork.Verify(u => u.GuardarCambiosAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
+
+    [Fact]
+    public async Task SugerirEstimacion_SinJustificacion_NoReintentaYUsaElTextoPorDefecto()
+    {
+        var historia = Historia.Crear(_proyecto.Id, "Login", "Como usuario quiero entrar", Prioridad.Alta, null, 1);
+        var llm = new LlmGuionado("{ \"puntos\": 5, \"justificacion\": \"\" }");
+
+        var dto = await Servicio(llm).SugerirEstimacionAsync(historia);
+
+        dto.Puntos.Should().Be(5);
+        dto.Justificacion.Should().Be(RespuestasIa.JustificacionPorDefecto);
+        llm.Peticiones.Should().ContainSingle("una justificación vacía ya no provoca reintento ni 502 (A-01)");
+        llm.Peticiones[0].Mensajes[0].Contenido.Should().Contain("Nunca la dejes vacía").And.NotContain("\"justificacion\": \"\"");
+    }
+
+    [Fact]
+    public async Task Chat_ConSprintActivo_IncluyeElPorcentajeDeAvanceCalculado()
+    {
+        var sprint = Sprint.Crear(_proyecto.Id, "Sprint 2", "Tablero", new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 20));
+        var hecha = Historia.Crear(_proyecto.Id, "Kanban", null, Prioridad.Alta, null, 1);
+        var pendiente = Historia.Crear(_proyecto.Id, "Burndown", null, Prioridad.Media, null, 2);
+        hecha.Estimar(13);
+        pendiente.Estimar(8);
+        sprint.AgregarHistoria(hecha);
+        sprint.AgregarHistoria(pendiente);
+        foreach (var estado in new[] { EstadoHistoria.EnProgreso, EstadoHistoria.EnRevision, EstadoHistoria.Hecho })
+        {
+            hecha.CambiarEstado(estado, Guid.NewGuid());
+        }
+
+        _sprints.Setup(r => r.ObtenerActivoAsync(_proyecto.Id, It.IsAny<CancellationToken>())).ReturnsAsync(sprint);
+        _historias.Setup(r => r.ListarPorSprintAsync(sprint.Id, It.IsAny<CancellationToken>())).ReturnsAsync([hecha, pendiente]);
+        var llm = new LlmGuionado("Va bien.");
+
+        await foreach (var _ in Servicio(llm).ChatAsync(_proyecto, "¿Cómo va el sprint activo?"))
+        {
+        }
+
+        llm.Peticiones.Single().Mensajes[0].Contenido.Should()
+            .Contain("Puntos del sprint: 21 comprometidos, 13 terminados.")
+            .And.Contain("Avance del sprint: 62 % de los puntos terminados.");
+    }
 }
