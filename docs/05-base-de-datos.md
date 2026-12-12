@@ -229,7 +229,7 @@ Las reglas que necesitan datos de varias filas (RN-05, RN-06, RN-07, RN-09) se c
 - Se generan con `dotnet ef migrations add <Nombre> -p src/ScrumMate.Infrastructure -s src/ScrumMate.Api -o Persistence/Migrations` y se suben en el mismo PR que el cambio del modelo.
 - Una migración ya fusionada en `develop` **nunca se edita**: cualquier cambio es una migración nueva.
 - En `Development` (Docker Compose) la API aplica las pendientes al arrancar.
-- **Fuera de `Development` la API no las aplica.** Los manifiestos de `k8s/` no definen `ASPNETCORE_ENVIRONMENT`, así que la API arranca en `Production` y la base de staging o demo quedaría sin tablas. Antes del despliegue en kind hay que aplicarlas de forma explícita (paso del plan de implementación, doc 09).
+- **Fuera de `Development` la API no las aplica: lo hace un Job.** En Kubernetes (staging y demo), el Job `migraciones` (`k8s/base/jobs.yaml`) corre antes de actualizar la API con la imagen `scrummate-migraciones`, que contiene el bundle de EF Core (`dotnet ef migrations bundle`, etapa `migraciones` del `backend/Dockerfile`). El pipeline espera a que termine (`kubectl wait --for=condition=complete job/migraciones`); el detalle está en `docs/09-plan-implementacion.md` ([RFC-C-02](rfc/RFC-C-02-despliegue-kind-y-release.md)).
 - Las pruebas de integración aplican todas las migraciones sobre una base vacía en cada ejecución ([RFC-A-10](rfc/RFC-A-10-pruebas-integracion.md)), así que una migración rota hace fallar CI.
 - Para volver atrás en local: `dotnet ef database update <MigraciónAnterior>`; en un entorno compartido se prefiere una migración nueva que revierta el cambio.
 - El detalle de cada una está en `backend/src/ScrumMate.Infrastructure/Persistence/Migrations/README.md`.

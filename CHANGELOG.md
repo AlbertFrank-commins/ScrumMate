@@ -7,19 +7,41 @@ Todas las versiones de ScrumMate. El formato sigue [Keep a Changelog](https://ke
 En `develop`, todavía no en `main`.
 
 ### Agregado
-- Pruebas de integración contra PostgreSQL real (Testcontainers): 31 pruebas que cubren RN-01 a RN-10, el chat SSE y la IA simulada (`4607d74`, RFC-A-10).
-- `/health/ready` revisa PostgreSQL además de Ollama y responde 503 si la base no contesta (`4607d74`, RFC-A-10).
-- Datos de demostración: usuarios `po@`, `sm@` y `dev@demo.scrummate.local` (clave `Demo1234`) con el proyecto "ScrumMate (demo)", activados con `Demo:Sembrar` solo en Development (`4a53c11`, RFC-A-11).
-- 50 pruebas unitarias nuevas; cobertura de Application de 59,4 % a 88,9 % y `backend/scripts/verificar_cobertura.py` con `make cobertura` (`3fb1868`, RFC-A-12).
-- RFC retroactivos RFC-A-01 a A-09 y log de pruebas por commit (`fb4d540`).
-- Documentación técnica completa: docs 04 (arquitectura, flujo de IA, seguridad, configuración) y 05 (ER, diccionario, índices, migraciones) (`aca7984`, RFC-A-13).
-- ADR-001 PostgreSQL, ADR-002 Ollama local y ADR-004 Clean Architecture aceptados, con los commits donde se aplicaron (`7337db3`, RFC-A-14).
-- Sección "RFC y evidencia de pruebas" en la plantilla de PR (`7337db3`).
-- PRD, este historial y el informe final de gestión de configuración (borradores para el equipo).
+- Documentos cerrados después de la integración: registro de líneas base (`docs/11`), informe final actualizado (`docs/13`), métricas confirmadas en el PRD y nota de migraciones del doc 05 (RFC-A-17).
 
 ### Pendiente para v1.0.0
-- Pruebas E2E reales (hoy en `test.fixme`), despliegue en kind y `release.yml` completo (Módulo C).
-- Aplicar migraciones fuera de Development antes de desplegar en Kubernetes (ver `docs/05-base-de-datos.md`).
+- Repetir en la app, con Ollama, la estimación y el chat corregidos en RFC-A-16.
+- Corregir #27 (un clic no abre la historia en el backlog, Módulo B).
+- Aprobar los RFC en votación (RFC-B-01, B-02, C-01 a C-04, A-16, A-17).
+- Rama `release/1.0.0`, PR a `main`, tag `v1.0.0` y ensayo de la demo.
+
+## [0.3.0] — 2026-12-12
+
+Línea base LB-2: integración de los tres módulos (PR #30, tag sobre `5f146c3`).
+
+### Agregado
+- **Módulo A:**
+  - Pruebas de integración contra PostgreSQL real con Testcontainers (31 pruebas) y `/health/ready` con PostgreSQL (`4607d74`, RFC-A-10).
+  - Datos de demostración: usuarios `po@`, `sm@` y `dev@demo.scrummate.local` (clave `Demo1234`) con el proyecto "ScrumMate (demo)" (`4a53c11`, RFC-A-11).
+  - 50 pruebas unitarias nuevas; cobertura de Application de 59,4 % a 88,9 % y `verificar_cobertura.py` (`3fb1868`, RFC-A-12).
+  - RFC retroactivos RFC-A-01 a A-09 y log de pruebas por commit (`fb4d540`).
+  - Docs 04 y 05 completos (`aca7984`, RFC-A-13); ADR-001, 002 y 004 (`7337db3`, RFC-A-14); PRD, este historial e informe final en borrador (`2debce8`, RFC-A-15).
+- **Módulo B:**
+  - Contrato del frontend verificado contra la API y punto 9 de RFC-B-01 corregido (`722d2f5`).
+  - Prueba manual con los usuarios demo: 13 de 14 funciones correctas (`e5a080e`).
+  - Capturas de la app para la presentación en `design/capturas/` (`fc83ef0`).
+- **Módulo C:**
+  - Pruebas E2E con Playwright, E2E-01 a E2E-06: 6 ✅ y 1 omitida sin modelo en CI (`b11f254`, `1890067`, `ffc1d35`, `dba8531`, RFC-C-01).
+  - Imagen de migraciones y Jobs de Kubernetes para migrar y descargar el modelo (`1ec89d2`, `3a1d3a3`, `69d88e6`, RFC-C-02).
+  - Despliegue en kind con prueba de salud en cada merge a `develop` (`a60b51e`) y release automatizado con imágenes, demo, E2E y GitHub Release (`4f1f5d0`, RFC-C-02).
+  - Resultados de pruebas como artefactos y cobertura mínima del 70 % en el CI (`2405272`, `0c57909`, RFC-C-03).
+  - Plan de implementación, guía de Kubernetes, ADR-006 kind, ADR-007 GitHub Actions y actas de los sprints 1 a 3 (RFC-C-04); RFC-C-05 retroactivo de Docker Compose y CI.
+  - La plantilla de PR pide el RFC y la fila del log de pruebas (`6928836`).
+
+### Corregido
+- **A-01:** la estimación con IA respondía 502 porque la plantilla mostraba una justificación vacía; nueva plantilla `estimar.v2` y texto por defecto (`830eb44`, RFC-A-16).
+- **A-02:** el chat calculaba mal el avance del sprint; el backend envía el porcentaje calculado (`830eb44`, RFC-A-16).
+- **B-01 a B-06:** avisos que no se cerraban, formulario de criterios visible sin permiso, anuncio de arrastre en inglés, títulos ocultos en pantallas angostas, decimales y plurales (`a41f558`, RFC-B-02).
 
 ## [0.2.0] — 2026-12-05
 
@@ -53,6 +75,7 @@ Línea base LB-2: backend completo, Docker y CI/CD de los Sprints 0 a 2 (PR #17,
   - Publicación de imágenes en GHCR en cada merge a `develop` (`b4b51b5`) y reporte de cobertura en CI (`8280ea8`).
   - Guía de despliegue con Docker (`706778e`), plan de pruebas (`7d766ab`), ADR-003 Git Flow (`d7481a1`) y retrospectiva del Sprint 0 (`a4962a4`).
 
-[Sin publicar]: https://github.com/AlbertFrank-commins/scrummate/compare/v0.2.0...develop
+[Sin publicar]: https://github.com/AlbertFrank-commins/scrummate/compare/v0.3.0...develop
+[0.3.0]: https://github.com/AlbertFrank-commins/scrummate/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/AlbertFrank-commins/scrummate/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AlbertFrank-commins/scrummate/releases/tag/v0.1.0
