@@ -8,6 +8,7 @@ import { useBurndown, useVelocidad } from '../hooks/useReportes'
 import { useSprints } from '../hooks/useSprints'
 import { useTablero } from '../hooks/useTablero'
 import { COLUMNAS_KANBAN } from '../lib/constantes'
+import { pluralizar } from '../lib/formato'
 
 function Cargando() {
   return (
@@ -121,7 +122,7 @@ export default function ReportesPage() {
         <Indicador
           titulo="Velocidad promedio"
           valor={velocidadPromedio === null ? '—' : `${velocidadPromedio} pts`}
-          detalle={cerrados.length > 0 ? `${cerrados.length} sprint(s) cerrado(s)` : 'Sin sprints cerrados'}
+          detalle={cerrados.length > 0 ? pluralizar(cerrados.length, 'sprint cerrado', 'sprints cerrados') : 'Sin sprints cerrados'}
         />
       </div>
 
@@ -151,7 +152,10 @@ export default function ReportesPage() {
                   <li key={col.estado} className="rounded-lg bg-slate-50 p-3" style={{ borderLeft: `4px solid ${col.color}` }}>
                     <p className="text-sm text-slate-600">{col.titulo}</p>
                     <p className="text-lg font-bold text-slate-900">
-                      {columna?.historias.length ?? 0} <span className="text-sm font-normal text-slate-500">historias</span>
+                      {columna?.historias.length ?? 0}{' '}
+                      <span className="text-sm font-normal text-slate-500">
+                        {(columna?.historias.length ?? 0) === 1 ? 'historia' : 'historias'}
+                      </span>
                     </p>
                     <p className="text-xs text-slate-500">{columna?.puntos ?? 0} pts</p>
                   </li>

@@ -1,6 +1,6 @@
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { Burndown } from '../../api/tipos'
-import { formatearFechaCorta } from '../../lib/formato'
+import { formatearFechaCorta, formatearPuntos } from '../../lib/formato'
 
 interface GraficoBurndownProps {
   datos: Burndown
@@ -26,7 +26,7 @@ export default function GraficoBurndown({ datos }: GraficoBurndownProps) {
             <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
             <XAxis dataKey="etiqueta" tick={{ fontSize: 12, fill: '#64748B' }} />
             <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748B' }} />
-            <Tooltip />
+            <Tooltip formatter={(valor) => (typeof valor === 'number' ? formatearPuntos(valor) : valor)} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             <Line type="linear" dataKey="puntosIdeales" name="Ideal" stroke="#94A3B8" strokeDasharray="6 4" dot={false} />
             <Line type="monotone" dataKey="puntosRestantes" name="Real" stroke="#4F46E5" strokeWidth={2} dot={{ r: 3 }} connectNulls={false} />
@@ -46,8 +46,8 @@ export default function GraficoBurndown({ datos }: GraficoBurndownProps) {
           {filas.map((f) => (
             <tr key={f.fecha}>
               <td>{f.etiqueta}</td>
-              <td>{f.puntosIdeales}</td>
-              <td>{f.puntosRestantes ?? '—'}</td>
+              <td>{formatearPuntos(f.puntosIdeales)}</td>
+              <td>{f.puntosRestantes == null ? '—' : formatearPuntos(f.puntosRestantes)}</td>
             </tr>
           ))}
         </tbody>

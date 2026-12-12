@@ -1,6 +1,6 @@
 # Log de pruebas
 
-**Responsable:** cada módulo registra sus ejecuciones · **Creado por:** Albert (Módulo A) · **Última actualización:** 2026-12-09
+**Responsable:** cada módulo registra sus ejecuciones · **Creado por:** Albert (Módulo A) · **Última actualización:** 2026-12-11
 
 Registro de las ejecuciones de pruebas del proyecto: qué se probó, sobre qué commit, con qué resultado y dónde está la evidencia. Complementa al plan de pruebas (`docs/08-plan-pruebas.md`), que dice **qué** se debe probar; este documento dice **qué se probó y qué salió**.
 
@@ -104,6 +104,49 @@ Ejecutado sobre `a20e5fe` (v0.2.0) con `npm ci` y `vitest run`: **88 de 88 prueb
 | `src/pages/SprintsPages.test.tsx` | 10 | 0 |
 | `src/routes/RutaProtegida.test.tsx` | 2 | 0 |
 
+### 2.1 Prueba manual con los usuarios demo (2026-12-11)
+
+Recorrido de todas las pantallas contra la app real levantada con `docker compose up -d --build` sobre `c594341` (`develop` en `fdac988` + RFC-B-01), con los datos de `DbSeeder` y el modelo `qwen2.5:3b`. Entorno: Windows 11, Docker Desktop 4.102, navegador Chromium, ventana de 1366 × 768. Responsable: Eliana (Módulo B).
+
+| Pantalla | PO (`po@`) | SM (`sm@`) | Dev (`dev@`) | Resultado |
+| --- | --- | --- | --- | --- |
+| Login | Campos vacíos, contraseña incorrecta y entrada correcta | Entrada correcta | Entrada correcta | ✅ |
+| Proyectos | Lista con rol y 3 miembros | Igual | Igual | ✅ |
+| Backlog | Filtros por épica, "Nueva historia" y panel IA visibles | Sin "Nueva historia" ni panel IA | Igual que SM | ✅ (ver B-04) |
+| Detalle de historia | Estimar, asignar, marcar y agregar criterio | Estimar y asignar | — | ⚠️ B-02 |
+| Sprints | Sin crear ni iniciar | Crear (RN-08 valida 1 a 4 semanas), iniciar con otro activo → RN-01 | Solo "Ver tablero" | ✅ |
+| Planificar sprint | — | Agregar y quitar, contador de puntos, historias sin estimar bloqueadas (RN-05) | Solo lectura | ✅ |
+| Tablero | Mover En revisión → Hecho (criterios cumplidos); En progreso → Hecho → RN-07 y la tarjeta vuelve | Cerrar con historias en revisión → RN-06 | Mover tarjetas, sin "Cerrar sprint" | ✅ (ver B-03) |
+| Reportes | Indicadores, burndown, velocidad, historias por estado | — | — | ✅ (ver B-05, B-06) |
+| Configuración | Datos y miembros; quitar el único PO → RN-09 | Sin enlace | Solo lectura con aviso | ✅ |
+| IA: generar historias | 3 sugerencias en 18 s; descartar 2 y aceptar 1 la crea en el backlog (RN-10) | — | — | ✅ |
+| IA: sugerir criterios | 4 criterios en 19 s; "Aceptar" los agrega | — | — | ✅ |
+| IA: sugerir estimación | — | Falla siempre (502) | Falla siempre (502) | ❌ A-01 |
+| IA: resumen del sprint | — | Generado en 18 s con "Sugerido por IA" | — | ✅ |
+| IA: chat | — | Respuesta en streaming en 12 s | — | ✅ |
+
+**Defectos del Módulo B (frontend):**
+
+| ID | Severidad | Defecto | Cómo reproducirlo |
+| --- | --- | --- | --- |
+| B-01 | Media | Los `Toast` no se cierran solos: se quedan hasta pulsar ×, se acumulan entre pantallas y el error de login sigue visible después de entrar | Entrar con contraseña incorrecta y luego con la correcta |
+| B-02 | Media | El formulario "Agregar criterio" se muestra a SM y Dev, pero la API responde 403 (RN-02) | Como SM, abrir una historia y agregar un criterio |
+| B-03 | Baja | El anuncio para lectores de pantalla al arrastrar está en inglés y con el id interno ("Draggable item 50ba… was dropped over droppable area Hecho") | Mover una tarjeta en el tablero |
+| B-04 | Baja | En ventanas de unos 800 px de ancho, el título de las historias del backlog desaparece (el panel IA y las etiquetas le quitan todo el espacio) | Achicar la ventana en el Backlog como PO |
+| B-05 | Baja | La tabla accesible del burndown muestra decimales con punto y sin redondear (`19.38`) | Reportes › tabla del burndown |
+| B-06 | Baja | Plural fijo: "1 historias" en Reportes y en el aviso al aceptar historias de la IA | Reportes, o aceptar 1 historia |
+
+**Defectos u observaciones para el Módulo A (backend e IA):**
+
+| ID | Severidad | Defecto | Evidencia |
+| --- | --- | --- | --- |
+| A-01 | Alta | `POST /historias/{id}/ia/estimacion` responde 502 en todas las historias probadas: `qwen2.5:3b` devuelve `justificacion` vacía en los 2 intentos | Log de la API: `Respuesta inválida del modelo (intento 2) para RespuestaEstimacion: El campo "justificacion" está vacío.` El frontend muestra el aviso correctamente |
+| A-02 | Observación | En el chat, el modelo dijo "80 % de los puntos (13/21)"; el avance real es 62 %. Se podría pasar el porcentaje calculado en el prompt | Pregunta "¿Cómo va el sprint activo?" |
+
+**Resultado:** 13 de 14 funciones pasan; la estimación con IA falla en el backend (A-01). Se encontraron 6 defectos menores del frontend (B-01 a B-06), ninguno bloquea la demo.
+
+**Seguimiento:** B-01 a B-06 se corrigieron y se volvieron a probar en la app el mismo día ([RFC-B-02](rfc/RFC-B-02-correcciones-prueba-manual.md)). A-01 sigue abierto en el Módulo A.
+
 ## 3. Módulo C, E2E (2026-12-09)
 
 Las 6 pruebas de `e2e/tests/` (E2E-01 a E2E-06) están marcadas como `test.fixme`: **no se ejecutan todavía**. El workflow `e2e.yml` termina en verde, pero sin probar ningún flujo. Pendiente del Módulo C.
@@ -125,3 +168,6 @@ Cada commit nuevo añade aquí una fila con el resultado de sus pruebas y su RFC
 | 2026-12-11 | `aca7984` (`docs(api)`) | A | [RFC-A-13](rfc/RFC-A-13-documentacion-tecnica.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-13 § Evidencia |
 | 2026-12-11 | `7337db3` (`docs(adr)`) | A | [RFC-A-14](rfc/RFC-A-14-adr-y-plantilla-pr.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-14 § Evidencia |
 | 2026-12-11 | _este commit_ (`docs`) | Todos | [RFC-A-15](rfc/RFC-A-15-prd-changelog-informe.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-15 § Evidencia |
+| 2026-12-11 | `722d2f5` (`docs(rfc)`) | B | [RFC-B-01](rfc/RFC-B-01-frontend-modulo-b.md) | sin cambios | 88 ✅ · 0 ❌ · tipos y lint sin errores | sin cambios | RFC-B-01 § Evidencia |
+| 2026-12-11 | `e5a080e` (`test(web)`) | B | [RFC-B-01](rfc/RFC-B-01-frontend-modulo-b.md) | sin cambios | Prueba manual: 13/14 funciones ✅ · 6 defectos menores (B-01 a B-06) | sin cambios | Sección 2.1 |
+| 2026-12-11 | _este commit_ (`fix(web)`) | B | [RFC-B-02](rfc/RFC-B-02-correcciones-prueba-manual.md) | sin cambios | 99 ✅ · 0 ❌ (11 nuevas) · build y lint sin errores · B-01 a B-06 verificados en la app | sin cambios | RFC-B-02 § Evidencia |

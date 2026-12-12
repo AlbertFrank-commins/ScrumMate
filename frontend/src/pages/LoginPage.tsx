@@ -9,6 +9,7 @@ import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import Input from '../components/ui/Input'
 import { useSesionStore } from '../store/sesionStore'
+import { useToastStore } from '../store/toastStore'
 
 const esquemaLogin = z.object({
   email: z.string().trim().min(1, 'El correo es obligatorio').email('Ingresa un correo válido'),
@@ -47,6 +48,8 @@ export default function LoginPage() {
     try {
       const sesion = await login(datos.email, datos.password)
       iniciarSesion(sesion.token, sesion.usuario)
+      // Los avisos de intentos fallidos ya no aplican una vez dentro.
+      useToastStore.getState().limpiarToasts()
       navigate('/proyectos', { replace: true })
     } catch (error) {
       setErrorApi(extraerMensajeError(error))
