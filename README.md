@@ -115,7 +115,7 @@ npm run dev    # http://localhost:5173
 - Todo cambio entra por PR con la plantilla y `Closes #<issue>`.
 - Cambios que afectan a más de un módulo: RFC en `docs/rfc/` antes de programar.
 
-## Pendientes de esqueleto
+## Pendientes conocidos
 
-- El script `lint` del frontend no usa `--max-warnings 0` todavía, porque los métodos vacíos generan avisos. Agrégalo cuando el módulo B esté implementado.
-- Las pruebas están marcadas como `Skip` / `todo` / `fixme` hasta que exista la lógica.
+- Frontend (Módulo B): el script `lint` todavía no usa `--max-warnings 0`.
+- E2E (Módulo C): las 6 pruebas de `e2e/tests/` siguen en `test.fixme`. El backend ya no tiene pruebas en `Skip` (ver `docs/12-log-pruebas.md`).
