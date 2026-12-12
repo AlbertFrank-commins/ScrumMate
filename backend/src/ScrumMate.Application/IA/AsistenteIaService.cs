@@ -87,7 +87,7 @@ public sealed class AsistenteIaService : IAsistenteIaService
             ? "(sin criterios todavía)"
             : string.Join("\n", historia.Criterios.Select(c => $"- Dado {c.Dado}, cuando {c.Cuando}, entonces {c.Entonces}"));
 
-        var prompt = _prompts.Renderizar("estimar.v1", new Dictionary<string, string>
+        var prompt = _prompts.Renderizar("estimar.v2", new Dictionary<string, string>
         {
             ["historia"] = DescribirHistoria(historia),
             ["criterios"] = criterios,
@@ -95,7 +95,7 @@ public sealed class AsistenteIaService : IAsistenteIaService
 
         var (respuesta, duracion) = await GenerarJsonAsync<RespuestaEstimacion>(prompt, RespuestasIa.Normalizar, ct);
         var sugerencia = await GuardarAsync(historia.ProyectoId, TipoSugerencia.Estimacion, historia.Id, historia.Titulo, respuesta, duracion, ct);
-        return new EstimacionSugeridaDto(sugerencia.Id, respuesta.Puntos, respuesta.Justificacion);
+        return new EstimacionSugeridaDto(sugerencia.Id, respuesta.Puntos, respuesta.Justificacion ?? RespuestasIa.JustificacionPorDefecto);
     }
 
     public async Task<ResumenSprintDto> ResumirSprintAsync(Sprint sprint, CancellationToken ct = default)
@@ -219,7 +219,15 @@ public sealed class AsistenteIaService : IAsistenteIaService
         {
             var enSprint = await _historias.ListarPorSprintAsync(activo.Id, ct);
             texto.AppendLine($"Sprint activo: {activo.Nombre}, del {activo.FechaInicio:yyyy-MM-dd} al {activo.FechaFin:yyyy-MM-dd}. Meta: {activo.Meta ?? "(sin meta)"}.");
-            texto.AppendLine($"Puntos del sprint: {enSprint.Sum(h => h.Puntos ?? 0)} comprometidos, {enSprint.Where(h => h.Estado == EstadoHistoria.Hecho).Sum(h => h.Puntos ?? 0)} terminados.");
+            var comprometidos = enSprint.Sum(h => h.Puntos ?? 0);
+            var terminados = enSprint.Where(h => h.Estado == EstadoHistoria.Hecho).Sum(h => h.Puntos ?? 0);
+            texto.AppendLine($"Puntos del sprint: {comprometidos} comprometidos, {terminados} terminados.");
+
+            // El porcentaje va calculado para que el modelo no tenga que hacer la cuenta (observación A-02).
+            if (comprometidos > 0)
+            {
+                texto.AppendLine($"Avance del sprint: {Math.Round(100m * terminados / comprometidos, MidpointRounding.AwayFromZero)} % de los puntos terminados.");
+            }
         }
 
         var conteo = await _historias.ContarPorEstadoAsync(proyecto.Id, ct);

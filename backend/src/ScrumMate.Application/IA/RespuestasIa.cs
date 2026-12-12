@@ -61,6 +61,9 @@ public static class RespuestasIa
         return null;
     }
 
+    /// <summary>Texto que se muestra cuando el modelo sugiere puntos válidos sin explicar por qué.</summary>
+    public const string JustificacionPorDefecto = "El modelo no dio una justificación; revisa la estimación con el equipo.";
+
     public static string? Normalizar(ref RespuestaEstimacion respuesta)
     {
         if (!ReglasNegocio.PuntosPermitidos.Contains(respuesta.Puntos))
@@ -68,7 +71,13 @@ public static class RespuestasIa
             return $"\"puntos\" vale {respuesta.Puntos}; debe ser uno de {string.Join(", ", ReglasNegocio.PuntosPermitidos)}.";
         }
 
-        respuesta = respuesta with { Justificacion = Recortar(respuesta.Justificacion, 1000) };
+        // Un modelo pequeño a veces deja la justificación vacía; los puntos siguen siendo útiles (defecto A-01).
+        respuesta = respuesta with
+        {
+            Justificacion = string.IsNullOrWhiteSpace(respuesta.Justificacion)
+                ? JustificacionPorDefecto
+                : Recortar(respuesta.Justificacion, 1000),
+        };
         return null;
     }
 

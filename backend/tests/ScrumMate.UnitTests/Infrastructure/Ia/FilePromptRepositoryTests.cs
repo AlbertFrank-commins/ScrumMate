@@ -67,6 +67,7 @@ public sealed class FilePromptRepositoryTests : IDisposable
     [InlineData("generar-historias.v1")]
     [InlineData("generar-criterios.v1")]
     [InlineData("estimar.v1")]
+    [InlineData("estimar.v2")]
     [InlineData("resumir-sprint.v1")]
     [InlineData("chat-proyecto.v1")]
     public void PlantillasDelRepositorio_SeRenderizanConSusVariables(string nombre)

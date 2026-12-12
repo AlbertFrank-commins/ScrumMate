@@ -145,7 +145,7 @@ Recorrido de todas las pantallas contra la app real levantada con `docker compos
 
 **Resultado:** 13 de 14 funciones pasan; la estimación con IA falla en el backend (A-01). Se encontraron 6 defectos menores del frontend (B-01 a B-06), ninguno bloquea la demo.
 
-**Seguimiento:** B-01 a B-06 se corrigieron y se volvieron a probar en la app el mismo día ([RFC-B-02](rfc/RFC-B-02-correcciones-prueba-manual.md)). A-01 sigue abierto en el Módulo A.
+**Seguimiento:** B-01 a B-06 se corrigieron y se volvieron a probar en la app el mismo día ([RFC-B-02](rfc/RFC-B-02-correcciones-prueba-manual.md)). A-01 y A-02 se corrigieron en el Módulo A ([RFC-A-16](rfc/RFC-A-16-correcciones-ia-prueba-manual.md)): plantilla `estimar.v2`, justificación por defecto y porcentaje de avance calculado en el chat. Falta repetir las dos funciones en la app con Ollama.
 
 ## 3. Módulo C, E2E (2026-12-11)
 
@@ -203,3 +203,4 @@ Cada commit nuevo añade aquí una fila con el resultado de sus pruebas y su RFC
 | 2026-12-11 | `e5a080e` (`test(web)`) | B | [RFC-B-01](rfc/RFC-B-01-frontend-modulo-b.md) | sin cambios | Prueba manual: 13/14 funciones ✅ · 6 defectos menores (B-01 a B-06) | sin cambios | Sección 2.1 |
 | 2026-12-11 | `a41f558` (`fix(web)`) | B | [RFC-B-02](rfc/RFC-B-02-correcciones-prueba-manual.md) | sin cambios | 99 ✅ · 0 ❌ (11 nuevas) · build y lint sin errores · B-01 a B-06 verificados en la app | sin cambios | RFC-B-02 § Evidencia |
 | 2026-12-11 | `dba8531` (`test(e2e)`) | C | [RFC-C-01](rfc/RFC-C-01-pruebas-e2e.md) a [RFC-C-05](rfc/RFC-C-05-docker-compose-y-ci.md) | sin cambios | sin cambios | **6 ✅ · 0 ❌ · 1 ⏸** ([E2E #18](https://github.com/AlbertFrank-commins/ScrumMate/actions/runs/48923163698)) | Sección 3; defecto #27 para el Módulo B |
+| 2026-12-12 | _este commit_ (`fix(ia)`) | A | [RFC-A-16](rfc/RFC-A-16-correcciones-ia-prueba-manual.md) | Unit 229 ✅ (4 nuevas) · Integración 31 ✅ · 0 ❌ | 99 ✅ (código unido) | sin cambios | RFC-A-16 § Evidencia; A-01 y A-02 |
