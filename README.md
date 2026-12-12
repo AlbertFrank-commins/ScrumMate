@@ -90,6 +90,16 @@ dotnet test
 dotnet run --project src/ScrumMate.Api   # http://localhost:5080/swagger
 ```
 
+**Usuarios de demostración** (se crean solos la primera vez que arranca la API en `Development`, con `Demo:Sembrar=true`):
+
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| Product Owner | `po@demo.scrummate.local` | `Demo1234` |
+| Scrum Master | `sm@demo.scrummate.local` | `Demo1234` |
+| Desarrollador | `dev@demo.scrummate.local` | `Demo1234` |
+
+Traen el proyecto **ScrumMate (demo)** con un sprint cerrado, uno activo y uno planificado. Para empezar desde cero: `docker compose down -v` (borra la base).
+
 **Frontend en local:**
 
 ```bash
@@ -105,7 +115,7 @@ npm run dev    # http://localhost:5173
 - Todo cambio entra por PR con la plantilla y `Closes #<issue>`.
 - Cambios que afectan a más de un módulo: RFC en `docs/rfc/` antes de programar.
 
-## Pendientes de esqueleto
+## Pendientes conocidos
 
-- El script `lint` del frontend no usa `--max-warnings 0` todavía, porque los métodos vacíos generan avisos. Agrégalo cuando el módulo B esté implementado.
-- Las pruebas están marcadas como `Skip` / `todo` / `fixme` hasta que exista la lógica.
+- Frontend (Módulo B): el script `lint` todavía no usa `--max-warnings 0`.
+- E2E (Módulo C): las 6 pruebas de `e2e/tests/` siguen en `test.fixme`. El backend ya no tiene pruebas en `Skip` (ver `docs/12-log-pruebas.md`).
