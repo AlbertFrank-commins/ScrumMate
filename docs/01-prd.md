@@ -55,7 +55,7 @@ El detalle de las 31 historias de usuario (148 puntos, 8 épicas) está en [02-h
 | Métrica | Objetivo | Cómo se mide | Resultado a 2026-12-12 |
 | --- | --- | --- | --- |
 | Levantar el sistema completo | Un comando (`docker compose up`) en una PC nueva con Docker | Guía 10 seguida por alguien que no desarrolló el módulo | Cumplido: la prueba manual del Módulo B levantó todo con `docker compose up -d --build` |
-| Funcionalidades del MVP | 7 de 7 módulos funcionando en la demo | Recorrido de la demo con los usuarios demo | 13 de 14 funciones en la prueba manual; la que fallaba (estimación con IA, A-01) se corrigió en RFC-A-16 y falta repetirla en la app |
+| Funcionalidades del MVP | 7 de 7 módulos funcionando en la demo | Recorrido de la demo con los usuarios demo | Cumplido: 14 de 14 funciones (la estimación con IA se corrigió en RFC-A-16 y se volvió a probar el 2026-12-12) |
 | Calidad del backend | Cobertura de líneas de Application ≥ 70 % | `verificar_cobertura.py` en CI ([RFC-A-12](rfc/RFC-A-12-cobertura-application.md)) | Cumplido: 88,9 % con unitarias; el CI falla si baja del 70 % (RFC-C-03) |
 | Pruebas | 0 pruebas fallidas en `main`; E2E-01 a E2E-06 en verde | Workflows `ci` y `e2e`, `docs/12-log-pruebas.md` | Cumplido: backend 229 + 31, frontend 99, E2E 6 ✅ (E2E-05 de IA se omite en CI sin modelo) |
 | Respuesta de la IA | Sugerencia de historias en menos de 30 s con `qwen2.5:3b` en una laptop de 16 GB | Tiempo medido en la prueba manual y `duracion_ms` de `sugerencias_ia` | Cumplido en la prueba manual: historias 18 s, criterios 19 s, resumen 18 s, chat 12 s. El acta del Sprint 3 registra de 20 a 60 s en equipos más lentos: hay que tener el modelo descargado y caliente antes de la demo |
