@@ -1,14 +1,16 @@
-# RFC-C-03: Resultados de pruebas como artefacto en el CI y campo RFC en la plantilla de PR
+# RFC-C-03: Resultados de pruebas como artefacto y cobertura mínima en el CI
 
 - **Autor:** Ezequiel (Módulo C)
 - **Módulos afectados:** C (workflows), A y B (sus pruebas quedan registradas)
 - **Estado:** En discusión (se aprueba con el PR)
 - **Fecha del cambio:** 2026-12-10
-- **Commits:** `ci: guardar los resultados de las pruebas como artefacto` y `chore(ci): campo RFC y log de pruebas en la plantilla de PR` (los hashes quedan en el PR)
+- **Commits:** `2405272` ci: guardar los resultados de las pruebas como archivos descargables · `0c57909` ci: hacer fallar el PR si la cobertura de Application baja del 70 % (RFC-A-12)
 
 ## Problema
 
-El requisito de **log de pruebas** estaba en estado parcial: el CI ejecutaba las pruebas pero no guardaba sus resultados, así que la evidencia de cada ejecución se perdía. Además, la plantilla de PR no recordaba las dos reglas nuevas del equipo: un RFC por cambio y una fila en el log de pruebas.
+El requisito de **log de pruebas** estaba en estado parcial: el CI ejecutaba las pruebas pero no guardaba sus resultados, así que la evidencia de cada ejecución se perdía. Además, el mínimo de cobertura del 70 % de Application (RFC-A-12) no se comprobaba en el CI.
+
+> El campo RFC de la plantilla de PR lo agregó el Módulo A en RFC-A-14; el cambio equivalente de este RFC (`6928836`) quedó reemplazado por esa versión al integrar `develop`.
 
 ## Propuesta
 
@@ -17,7 +19,7 @@ El requisito de **log de pruebas** estaba en estado parcial: el CI ejecutaba las
 | `ci.yml` › backend | `dotnet test --logger trx` y artefacto `resultados-pruebas-backend` (30 días) |
 | `ci.yml` › frontend | `vitest --reporter=junit` y artefacto `resultados-pruebas-frontend` (30 días) |
 | `e2e.yml` | Artefacto `reporte-e2e` con el reporte HTML de Playwright y los logs de la API si algo falla |
-| `pull_request_template.md` | Línea `RFC:` y dos casillas en la Definición de Hecho: RFC del cambio y fila en `docs/12-log-pruebas.md` |
+| `ci.yml` › backend | Paso `Comprobar cobertura mínima`: `verificar_cobertura.py` hace fallar el PR si Application baja del 70 % (propuesta de RFC-A-12) |
 
 Los artefactos se publican **aunque las pruebas fallen** (`if: always()`), para poder ver qué falló.
 

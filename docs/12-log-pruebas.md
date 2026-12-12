@@ -104,13 +104,44 @@ Ejecutado sobre `a20e5fe` (v0.2.0) con `npm ci` y `vitest run`: **88 de 88 prueb
 | `src/pages/SprintsPages.test.tsx` | 10 | 0 |
 | `src/routes/RutaProtegida.test.tsx` | 2 | 0 |
 
-## 3. Módulo C, E2E (2026-12-09)
+## 3. Módulo C, E2E (2026-12-11)
 
-Las 6 pruebas de `e2e/tests/` (E2E-01 a E2E-06) están marcadas como `test.fixme`: **no se ejecutan todavía**. El workflow `e2e.yml` termina en verde, pero sin probar ningún flujo. Pendiente del Módulo C.
+Las 6 pruebas de `e2e/tests/` están implementadas ([RFC-C-01](rfc/RFC-C-01-pruebas-e2e.md)). Cada prueba crea sus propios usuarios y proyecto, prepara el escenario por la API y hace la acción por la pantalla. Se ejecutan con el workflow `e2e.yml` contra Docker Compose (`db`, `api`, `web` y `ollama`).
 
-## 4. Ejecuciones en CI
+| Ejecución | Commit | Resultado | Qué pasó |
+| --- | --- | --- | --- |
+| [E2E #16](https://github.com/AlbertFrank-commins/ScrumMate/actions/runs/48922326688) | `0c57909` | 3 ✅ · 3 ❌ · 1 ⏸ | E2E-01, 02 y 03 fallaron por selectores ambiguos: cada historia tiene un contenedor arrastrable que también es un botón, y el error de login aparece dos veces |
+| [E2E #17](https://github.com/AlbertFrank-commins/ScrumMate/actions/runs/48922805168) | `ffc1d35` | 5 ✅ · 1 ❌ · 1 ⏸ | E2E-02 detectó un **defecto real**: en el backlog, un clic del mouse no abre el detalle de la historia (issue #27, Módulo B) |
+| [E2E #18](https://github.com/AlbertFrank-commins/ScrumMate/actions/runs/48923163698) | `dba8531` | **6 ✅ · 0 ❌ · 1 ⏸** | Todo en verde. E2E-05 (IA) se omite porque el CI no descarga el modelo de 2 GB |
 
-Cada PR ejecuta `ci.yml` (backend, frontend y construcción de Docker). Ejemplo: el PR #18 (`develop` → `main`, release v0.2.0) pasó los 6 checks: CI backend, CI frontend, CI docker, Docs, CD staging publicar y CD staging desplegar. El historial completo está en la pestaña **Actions** del repositorio.
+| ID | Escenario | Resultado en E2E #18 |
+| --- | --- | --- |
+| E2E-01 | Registro, cierre de sesión, ruta protegida y contraseña incorrecta (2 pruebas) | ✅ ✅ |
+| E2E-02 | Proyecto, 3 historias y estimación 3, 5 y 8 | ✅ (abre el detalle con Enter hasta que se corrija #27) |
+| E2E-03 | Sprint: crear, planificar, iniciar, arrastrar en el Kanban hasta Hecho y cerrar | ✅ |
+| E2E-04 | RN-01: no se inicia un segundo sprint activo | ✅ |
+| E2E-05 | Asistente IA: generar, aceptar y ver en el backlog | ⏸ se omite sin modelo; se ejecuta en local con `docker compose up -d ollama-init` |
+| E2E-06 | Permisos del Desarrollador | ✅ |
+
+Defecto encontrado: [#27](https://github.com/AlbertFrank-commins/ScrumMate/issues/27) · `ListaBacklog.tsx` usa `PointerSensor` sin `distance`, así que el clic se toma como arrastre (el Kanban ya usa `distance: 5`).
+
+## 4. Ejecuciones en CI (evidencia del pipeline)
+
+Todas las ejecuciones quedan en la pestaña **Actions** del repositorio, con sus artefactos descargables durante 30 días.
+
+| Workflow | Cuándo corre | Qué deja como evidencia | Historial |
+| --- | --- | --- | --- |
+| `ci.yml` | Cada PR a `develop` o `main` | Checks `backend`, `frontend` y `docker` en el PR; resumen de cobertura en el job; artefactos `cobertura-backend`, `resultados-pruebas-backend` (TRX) y `resultados-pruebas-frontend` (JUnit). Falla si Application baja del 70 % (RFC-A-12) | [CI](https://github.com/AlbertFrank-commins/ScrumMate/actions/workflows/ci.yml) |
+| `cd-staging.yml` | Cada merge a `develop` (y a mano) | Imágenes `api`, `web` y `migraciones` en GHCR con la etiqueta `sha-<commit>`; despliegue en kind y prueba de humo a `/health` | [CD staging](https://github.com/AlbertFrank-commins/ScrumMate/actions/workflows/cd-staging.yml) |
+| `e2e.yml` | Cada noche, a mano y en cada release | Artefacto `reporte-e2e` (reporte HTML de Playwright con trazas de los fallos) | [E2E](https://github.com/AlbertFrank-commins/ScrumMate/actions/workflows/e2e.yml) |
+| `release.yml` | Al crear un tag `vX.Y.Z` | Imágenes versionadas, despliegue demo, Playwright y GitHub Release | [Release](https://github.com/AlbertFrank-commins/ScrumMate/actions/workflows/release.yml) |
+| `docs.yml` | PR que cambian documentos | Revisión de enlaces de los Markdown | [Docs](https://github.com/AlbertFrank-commins/ScrumMate/actions/workflows/docs.yml) |
+
+Ejecuciones de referencia:
+
+- PR #18 (`develop` → `main`, release `v0.2.0`): 6 checks en verde (CI backend, frontend y docker, Docs, CD staging publicar y desplegar).
+- CD staging #12: ejecución manual sobre `develop` el 2026-12-05, en verde, con las imágenes publicadas.
+- [E2E #18](https://github.com/AlbertFrank-commins/ScrumMate/actions/runs/48923163698): las pruebas E2E en verde sobre `feature/modulo-c-devops`.
 
 ## 5. Registro de nuevas ejecuciones
 
@@ -125,3 +156,4 @@ Cada commit nuevo añade aquí una fila con el resultado de sus pruebas y su RFC
 | 2026-12-11 | `aca7984` (`docs(api)`) | A | [RFC-A-13](rfc/RFC-A-13-documentacion-tecnica.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-13 § Evidencia |
 | 2026-12-11 | `7337db3` (`docs(adr)`) | A | [RFC-A-14](rfc/RFC-A-14-adr-y-plantilla-pr.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-14 § Evidencia |
 | 2026-12-11 | _este commit_ (`docs`) | Todos | [RFC-A-15](rfc/RFC-A-15-prd-changelog-informe.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-15 § Evidencia |
+| 2026-12-11 | `dba8531` (`test(e2e)`) | C | [RFC-C-01](rfc/RFC-C-01-pruebas-e2e.md) a [RFC-C-05](rfc/RFC-C-05-docker-compose-y-ci.md) | sin cambios | sin cambios | **6 ✅ · 0 ❌ · 1 ⏸** ([E2E #18](https://github.com/AlbertFrank-commins/ScrumMate/actions/runs/48923163698)) | Sección 3; defecto #27 para el Módulo B |

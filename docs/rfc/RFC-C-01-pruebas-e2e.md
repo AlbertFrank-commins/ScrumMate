@@ -4,7 +4,7 @@
 - **Módulos afectados:** C (prueba los flujos de A y B sin modificarlos)
 - **Estado:** En discusión (se aprueba con el PR)
 - **Fecha del cambio:** 2026-12-05 (E2E-01 y E2E-02) y 2026-12-10 (E2E-03 a E2E-06)
-- **Commits:** `b11f254` test(e2e): agregar las pruebas de inicio de sesión y backlog · `test(e2e): ciclo de sprint, regla RN-01, asistente IA y permisos` (el hash queda en el PR)
+- **Commits:** `b11f254` (E2E-01 y 02) · `1890067` (E2E-03 a 06) · `ffc1d35` y `dba8531` (correcciones tras ejecutar en CI)
 
 ## Problema
 
@@ -43,7 +43,13 @@ Implementar los 6 escenarios del plan de pruebas (`docs/08-plan-pruebas.md`) con
 
 ## Evidencia de pruebas
 
-Ver la fila de este commit en la sección 5 de `docs/12-log-pruebas.md` y el artefacto `reporte-e2e` del workflow E2E.
+| Ejecución | Commit | Resultado |
+| --- | --- | --- |
+| [E2E #16](https://github.com/AlbertFrank-commins/ScrumMate/actions/runs/48922326688) | `0c57909` | 3 ✅ · 3 ❌ · 1 ⏸ (selectores ambiguos) |
+| [E2E #17](https://github.com/AlbertFrank-commins/ScrumMate/actions/runs/48922805168) | `ffc1d35` | 5 ✅ · 1 ❌ · 1 ⏸ (defecto real en el backlog, issue #27) |
+| [E2E #18](https://github.com/AlbertFrank-commins/ScrumMate/actions/runs/48923163698) | `dba8531` | **6 ✅ · 0 ❌ · 1 ⏸** |
+
+E2E-05 se omite en el CI porque el modelo de IA no se descarga (2 GB). Detalle en la sección 3 de `docs/12-log-pruebas.md`.
 
 ## Votación del equipo
 
