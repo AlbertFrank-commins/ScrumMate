@@ -16,7 +16,8 @@ Un RFC por cada cambio que afecte al contrato de la API, a la base de datos, a l
 | [RFC-A-10](RFC-A-10-pruebas-integracion.md) | Pruebas de integración contra PostgreSQL y salud de la base de datos | A | Integrado (votos en el PR #20) | `4607d74` |
 | [RFC-A-11](RFC-A-11-datos-demo.md) | Datos de demostración (DbSeeder) | A | Integrado | `4a53c11` |
 | [RFC-A-12](RFC-A-12-cobertura-application.md) | Cobertura mínima del 70 % en Application y resultados de pruebas en CI | A, C | Integrado | `3fb1868` |
-| [RFC-A-13](RFC-A-13-documentacion-tecnica.md) | Especificación técnica y diseño de base de datos completos | A | En discusión | este PR |
+| [RFC-A-13](RFC-A-13-documentacion-tecnica.md) | Especificación técnica y diseño de base de datos completos | A | Integrado | `aca7984` |
+| [RFC-A-14](RFC-A-14-adr-y-plantilla-pr.md) | ADR-001, 002 y 004 y campo RFC en la plantilla de PR | A, B, C | En discusión | este PR |
 | [RFC-B-01](RFC-B-01-frontend-modulo-b.md) | Frontend completo del Módulo B | B | En discusión | `ad87b66` |
 
-**Numeración:** `RFC-<módulo>-<número>`. Los siguientes del Módulo A empiezan en RFC-A-14.
+**Numeración:** `RFC-<módulo>-<número>`. Los siguientes del Módulo A empiezan en RFC-A-15.

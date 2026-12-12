@@ -42,7 +42,7 @@ Se volvieron a ejecutar las pruebas del backend **sobre cada commit exacto** del
 **Resultado:** los 11 commits compilan sin advertencias del compilador y **ninguno tiene pruebas fallidas**.
 
 - Los commits 1 y 2 tienen 0 aprobadas porque eran la base (middleware, JWT, esquema): sus pruebas existían como **pendientes** (`Skip`) y se fueron activando en los commits siguientes. Se verificaron a mano contra PostgreSQL (ver RFC-A-01).
-- Las 2 pendientes que quedan son las pruebas de integración (`AuthEndpointsTests`, `SprintsEndpointsTests`); se implementan en el commit 13 (RFC-A-10).
+- En v0.2.0 quedaban 2 pendientes: las pruebas de integración de ejemplo (`AuthEndpointsTests`, `SprintsEndpointsTests`). Se reemplazaron por 28 pruebas reales en el commit 13 (`4607d74`, RFC-A-10); desde entonces el backend no tiene pruebas pendientes (ver sección 5).
 
 ### Detalle por clase de prueba en v0.2.0 (backend)
 
@@ -122,4 +122,5 @@ Cada commit nuevo añade aquí una fila con el resultado de sus pruebas y su RFC
 | 2026-12-09 | `4607d74` (`test(api)`) | A | [RFC-A-10](rfc/RFC-A-10-pruebas-integracion.md) | Unit 175 ✅ · Integración 28 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-10 § Evidencia |
 | 2026-12-10 | `4a53c11` (`feat(api)`) | A | [RFC-A-11](rfc/RFC-A-11-datos-demo.md) | Unit 175 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-11 § Evidencia |
 | 2026-12-10 | `3fb1868` (`test(api)`) | A | [RFC-A-12](rfc/RFC-A-12-cobertura-application.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ · Application 88,9 % | sin cambios | sin cambios | RFC-A-12 § Evidencia |
-| 2026-12-11 | _este commit_ (`docs(api)`) | A | [RFC-A-13](rfc/RFC-A-13-documentacion-tecnica.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-13 § Evidencia |
+| 2026-12-11 | `aca7984` (`docs(api)`) | A | [RFC-A-13](rfc/RFC-A-13-documentacion-tecnica.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-13 § Evidencia |
+| 2026-12-11 | _este commit_ (`docs(adr)`) | A | [RFC-A-14](rfc/RFC-A-14-adr-y-plantilla-pr.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-14 § Evidencia |
