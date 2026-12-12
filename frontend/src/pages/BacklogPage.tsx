@@ -53,7 +53,8 @@ export default function BacklogPage() {
   }
 
   return (
-    <div className="flex h-full gap-6">
+    <div className="flex h-full flex-col gap-6 xl:flex-row">
+      {/* Bajo 1280 px el panel IA pasa debajo de la lista para no dejar sin espacio los títulos. */}
       {/* Columna izquierda: Backlog */}
       <div className="flex-1 min-w-0 space-y-4">
         <div className="flex items-center justify-between">
@@ -105,7 +106,7 @@ export default function BacklogPage() {
 
       {/* Columna derecha: Panel IA (solo PO, RN-02) */}
       <GuardRol accion="generarHistoriasIa">
-        <aside className="w-80 shrink-0">
+        <aside className="w-full xl:w-80 xl:shrink-0">
           <PanelIaHistorias proyectoId={id} />
         </aside>
       </GuardRol>

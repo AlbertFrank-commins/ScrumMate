@@ -38,4 +38,13 @@ describe('EditorCriterios', () => {
     fireEvent.click(screen.getByRole('button', { name: /agregar/i }))
     expect(screen.getByRole('alert')).toHaveTextContent(/obligatorios/i)
   })
+
+  it('sin permiso de agregar (SM o Dev) solo muestra y marca los criterios', () => {
+    const onMarcar = vi.fn()
+    render(<EditorCriterios criterios={criteriosMock} onAgregar={vi.fn()} onMarcar={onMarcar} puedeAgregar={false} />)
+    expect(screen.queryByText(/agregar criterio/i)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Dado')).not.toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole('checkbox')[0])
+    expect(onMarcar).toHaveBeenCalledWith('c-1', true)
+  })
 })

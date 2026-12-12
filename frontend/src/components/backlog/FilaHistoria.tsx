@@ -36,13 +36,16 @@ export default function FilaHistoria({ historia, epicas = [], miembrosNombres = 
       <span className="shrink-0 font-mono text-xs text-gray-400 w-12">{codigo}</span>
 
       {/* Título */}
-      <span className="flex-1 text-sm font-medium text-gray-800 truncate">{historia.titulo}</span>
+      <span className="min-w-[6rem] flex-1 truncate text-sm font-medium text-gray-800" title={historia.titulo}>
+        {historia.titulo}
+      </span>
 
       {/* Épica */}
       {epica && (
         <span
-          className="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium text-white"
+          className="hidden max-w-[10rem] truncate rounded-full px-2 py-0.5 text-xs font-medium text-white sm:inline-block"
           style={{ backgroundColor: epica.color }}
+          title={epica.titulo}
         >
           {epica.titulo}
         </span>

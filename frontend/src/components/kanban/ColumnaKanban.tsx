@@ -2,6 +2,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
 import type { Columna, Historia } from '../../api/tipos'
 import { COLUMNAS_KANBAN } from '../../lib/constantes'
+import { pluralizar } from '../../lib/formato'
 import TarjetaHistoria from './TarjetaHistoria'
 
 interface TarjetaArrastrableProps {
@@ -69,7 +70,7 @@ export default function ColumnaKanban({
       <header className="mb-3 flex items-center justify-between">
         <h3 id={tituloId} className="text-sm font-semibold text-slate-700">
           {titulo}{' '}
-          <span className="font-normal text-slate-500" aria-label={`${columna.historias.length} historias`}>
+          <span className="font-normal text-slate-500" aria-label={pluralizar(columna.historias.length, 'historia', 'historias')}>
             ({columna.historias.length})
           </span>
         </h3>

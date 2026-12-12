@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { HistoriaSugerida, Prioridad } from '../../api/tipos'
 import { useAceptarSugerencia, useGenerarHistorias } from '../../hooks/useIa'
 import { ETIQUETA_PRIORIDAD } from '../../lib/constantes'
+import { pluralizar } from '../../lib/formato'
 import { useToastStore } from '../../store/toastStore'
 import Button from '../ui/Button'
 import EtiquetaSugeridoIa from './EtiquetaSugeridoIa'
@@ -117,7 +118,10 @@ export default function PanelIaHistorias({ proyectoId }: PanelIaHistoriasProps) 
     const historias = items.map(({ clave: _clave, ...h }) => ({ ...h, titulo: h.titulo.trim() }))
     try {
       await aceptar.mutateAsync({ sugerenciaId, salidaEditadaJson: JSON.stringify({ historias }) })
-      mostrarToast(`${historias.length} historias agregadas al backlog`, 'exito')
+      mostrarToast(
+        `${pluralizar(historias.length, 'historia agregada', 'historias agregadas')} al backlog`,
+        'exito',
+      )
       limpiar()
       setIdea('')
     } catch {
