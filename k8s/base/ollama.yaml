@@ -29,7 +29,7 @@ spec:
           resources:
             requests: { cpu: 500m, memory: 2Gi }
             limits: { cpu: "2", memory: 4Gi }
-          # TODO (Ezequiel): postStart o Job que ejecute "ollama pull qwen2.5:3b".
+          # El modelo lo descarga el Job "ollama-modelo" (jobs.yaml)
       volumes:
         - name: modelos
           persistentVolumeClaim: { claimName: ollama-modelos }

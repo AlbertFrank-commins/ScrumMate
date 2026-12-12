@@ -12,7 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cp .env.example .env
-      - run: docker compose up -d --build
+      # Sin ollama-init: el modelo pesa 2 GB; E2E-05 se omite sola si la IA no está disponible
+      - run: docker compose up -d --build db api web ollama
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -21,5 +22,16 @@ jobs:
           npm install
           npx playwright install --with-deps chromium
           npx playwright test
+      # Reporte HTML de Playwright (con trazas de los fallos), descargable desde la ejecución
+      - name: Publicar reporte E2E
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-e2e
+          path: e2e/playwright-report
+          retention-days: 30
+      - name: Diagnóstico si algo falla
+        if: failure()
+        run: docker compose logs api --tail 100
       - if: always()
         run: docker compose down -v

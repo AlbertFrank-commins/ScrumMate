@@ -9,13 +9,145 @@ permissions:
   contents: write
   packages: write
 
+env:
+  REGISTRO: ghcr.io/albertfrank-commins
+
 jobs:
-  release:
+  publicar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # TODO (Ezequiel): publicar imágenes :vX.Y.Z y :latest, desplegar overlay demo, correr Playwright.
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Imagen de la API
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRO }}/scrummate-api:${{ github.ref_name }}
+            ${{ env.REGISTRO }}/scrummate-api:latest
+          cache-from: type=gha,scope=api
+
+      - name: Imagen de migraciones
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          target: migraciones
+          push: true
+          tags: |
+            ${{ env.REGISTRO }}/scrummate-migraciones:${{ github.ref_name }}
+            ${{ env.REGISTRO }}/scrummate-migraciones:latest
+          cache-from: type=gha,scope=migraciones
+
+      - name: Imagen web
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          build-args: VITE_API_URL=/api/v1
+          push: true
+          tags: |
+            ${{ env.REGISTRO }}/scrummate-web:${{ github.ref_name }}
+            ${{ env.REGISTRO }}/scrummate-web:latest
+          cache-from: type=gha,scope=web
+
+  demo:
+    runs-on: ubuntu-latest
+    needs: publicar
+    env:
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Crear el clúster kind
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: scrummate
+
+      - name: Cargar las imágenes de la versión en kind
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for img in api web migraciones; do
+            docker pull "${REGISTRO}/scrummate-${img}:${VERSION}"
+            kind load docker-image --name scrummate "${REGISTRO}/scrummate-${img}:${VERSION}"
+          done
+
+      - name: Usar la versión del tag en el overlay demo
+        working-directory: k8s/overlays/demo
+        run: |
+          sed -i "s/newTag: .*/newTag: ${VERSION}/" kustomization.yaml
+          cat kustomization.yaml
+
+      - name: Desplegar el overlay demo
+        run: |
+          CLAVE=$(openssl rand -hex 16)
+          kubectl create namespace scrummate
+          kubectl -n scrummate create secret generic scrummate-secret \
+            --from-literal=POSTGRES_PASSWORD="$CLAVE" \
+            --from-literal=ConnectionStrings__Default="Host=postgres;Database=scrummate;Username=scrummate;Password=$CLAVE" \
+            --from-literal=Jwt__Secret="$(openssl rand -hex 32)"
+          kubectl apply -k k8s/overlays/demo
+          kubectl -n scrummate delete job ollama-modelo --ignore-not-found
+          kubectl -n scrummate wait --for=condition=complete job/migraciones --timeout=300s
+          kubectl -n scrummate rollout status deploy/api --timeout=300s
+          kubectl -n scrummate rollout status deploy/web --timeout=300s
+
+      - name: Exponer la web
+        run: |
+          kubectl -n scrummate port-forward svc/web 8080:80 > /dev/null 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080 > /dev/null && exit 0; sleep 2; done
+          exit 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Pruebas E2E contra la demo
+        working-directory: e2e
+        env:
+          BASE_URL: http://localhost:8080
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      - name: Guardar el reporte de Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-e2e-${{ github.ref_name }}
+          path: e2e/playwright-report
+          retention-days: 14
+
+      - name: Diagnóstico si algo falla
+        if: failure()
+        run: |
+          kubectl -n scrummate get pods -o wide || true
+          kubectl -n scrummate logs job/migraciones --tail=100 || true
+          kubectl -n scrummate logs deploy/api --tail=100 || true
+
+  github-release:
+    runs-on: ubuntu-latest
+    needs: demo
+    steps:
+      - uses: actions/checkout@v4
       - name: Crear GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          body: |
+            ## Imágenes
+            - `ghcr.io/albertfrank-commins/scrummate-api:${{ github.ref_name }}`
+            - `ghcr.io/albertfrank-commins/scrummate-web:${{ github.ref_name }}`
+            - `ghcr.io/albertfrank-commins/scrummate-migraciones:${{ github.ref_name }}`
+
+            Desplegada en kind con el overlay `demo` y verificada con las pruebas E2E.
