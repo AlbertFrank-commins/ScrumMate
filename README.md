@@ -118,5 +118,4 @@ npm run dev    # http://localhost:5173
 ## Pendientes conocidos
 
 - Frontend (Módulo B): el script `lint` todavía no usa `--max-warnings 0`.
-- Backlog (Módulo B): un clic no abre el detalle de la historia; hoy se abre con Enter ([#27](https://github.com/AlbertFrank-commins/ScrumMate/issues/27)).
 - Las pruebas E2E corren en el CI (6 ✅); E2E-05 (IA) se omite allí porque no descarga el modelo y se ejecuta en local (ver `docs/12-log-pruebas.md`, sección 3).

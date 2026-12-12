@@ -6,7 +6,7 @@
 
 ## 1. Resumen
 
-ScrumMate se gestionó con Git y GitHub desde el primer commit (2026-11-26): 57 commits de trabajo y 29 merges en `develop`, 3 líneas base publicadas (`v0.1.0`, `v0.2.0` y `v0.3.0`), 24 RFC y 7 ADR. Desde el commit 12 cada cambio entró por Pull Request con su RFC y su fila en el log de pruebas. Los tres módulos están integrados y probados (backend 229 + 31, frontend 99, E2E 6 ✅); la corrección de la IA se volvió a probar en la app (5 de 5); para la entrega final falta corregir el defecto #27 y crear `v1.0.0`.
+ScrumMate se gestionó con Git y GitHub desde el primer commit (2026-11-26): 57 commits de trabajo y 29 merges en `develop`, 3 líneas base publicadas (`v0.1.0`, `v0.2.0` y `v0.3.0`), 24 RFC y 7 ADR. Desde el commit 12 cada cambio entró por Pull Request con su RFC y su fila en el log de pruebas. Los tres módulos están integrados y probados (backend 229 + 31, frontend 99, E2E 6 ✅); la corrección de la IA se volvió a probar en la app (5 de 5); el defecto #27 que encontraron las E2E se corrigió (RFC-B-03); para la entrega final falta votar los RFC abiertos y crear `v1.0.0`.
 
 ## 2. Identificación de la configuración
 
@@ -15,7 +15,7 @@ Los 21 elementos de configuración (11 documentos, 6 de código y 4 de infraestr
 | Tipo | Elementos | Estado a 2026-12-12 |
 | --- | --- | --- |
 | Documentos (CI-DOC-01 a 11) | PRD, historias, reglas, especificación, BD, navegación, UI/UX, ADR, planes y guía | Completos |
-| Código (CI-COD-01 a 06) | Backend, migraciones, prompts, frontend, pruebas unitarias/integración, E2E | Completos; defecto abierto #27 (frontend) |
+| Código (CI-COD-01 a 06) | Backend, migraciones, prompts, frontend, pruebas unitarias/integración, E2E | Completos; #27 corregido (RFC-B-03) |
 | Infraestructura (CI-INF-01 a 04) | Docker, k8s, pipelines, configuración del repositorio | Completos: imagen de migraciones, Jobs, despliegue en kind y release automatizado |
 
 No son elementos de configuración `bin/`, `obj/`, `node_modules/`, `dist/`, `.env`, los reportes y las imágenes Docker: se generan a partir de los anteriores.
@@ -47,7 +47,7 @@ Cada cambio sigue el mismo circuito: rama del módulo → commit con `Refs: RFC-
 | Módulo | RFC | Estado |
 | --- | --- | --- |
 | A · Backend, BD e IA | RFC-A-01 a A-17 | A-01 a A-09 retroactivos; A-10 a A-15 integrados; A-16 y A-17 en discusión |
-| B · Frontend | RFC-B-01, B-02 | En votación |
+| B · Frontend | RFC-B-01 a B-03 | En votación (B-03 es la corrección de #27) |
 | C · DevOps | RFC-C-01 a C-05 | C-05 aprobado (retroactivo); C-01 a C-04 en discusión |
 
 Antes de `v1.0.0` el equipo vota los RFC que siguen abiertos (sección 10).
@@ -100,7 +100,7 @@ Lista de comprobación para aprobar `v1.0.0` (auditoría funcional y física):
 | Todos los elementos de configuración existen y no tienen `TODO` | Cumple |
 | Cada cambio tiene PR, RFC y fila en el log | Cumple desde el commit 12; los anteriores tienen RFC retroactivos |
 | `CHANGELOG.md` actualizado | Cumple hasta `v0.3.0` |
-| Defectos abiertos | #27 (Módulo B, baja: el backlog se abre con Enter) |
+| Defectos abiertos | Ninguno (#27 corregido en RFC-B-03) |
 | Tag `v1.0.0` sobre `main` con su GitHub Release y evidencias | Falta |
 
 ## 9. Lecciones aprendidas
@@ -115,7 +115,6 @@ Lista de comprobación para aprobar `v1.0.0` (auditoría funcional y física):
 
 ## 10. Pendientes para cerrar la gestión de configuración
 
-1. Corregir #27 en el Módulo B.
-2. Votar los RFC abiertos: A-16, A-17, B-01, B-02 y C-01 a C-04.
-3. Rama `release/1.0.0`, PR a `main`, tag `v1.0.0`, pasar `[Sin publicar]` a `[1.0.0]` en el `CHANGELOG.md` y registrar la línea base LB-3 en el doc 11.
-4. Ensayo de la demo con el modelo ya descargado.
+1. Votar los RFC abiertos: A-16, A-17, B-01 a B-03 y C-01 a C-04.
+2. Rama `release/1.0.0`, PR a `main`, tag `v1.0.0`, pasar `[Sin publicar]` a `[1.0.0]` en el `CHANGELOG.md` y registrar la línea base LB-3 en el doc 11.
+3. Ensayo de la demo con el modelo ya descargado.

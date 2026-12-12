@@ -6,13 +6,15 @@ Todas las versiones de ScrumMate. El formato sigue [Keep a Changelog](https://ke
 
 En `develop`, todavía no en `main`.
 
+### Corregido
+- **#27:** un clic en una historia del backlog la abre; el arrastre empieza al mover 5 px. E2E-02 vuelve a usar el clic (RFC-B-03).
+
 ### Agregado
 - Reprueba en la app de A-01 y A-02: 5 de 5 correctas (`docs/12-log-pruebas.md`, sección 2.2).
 - Documentos cerrados después de la integración: registro de líneas base (`docs/11`), informe final actualizado (`docs/13`), métricas confirmadas en el PRD y nota de migraciones del doc 05 (RFC-A-17).
 
 ### Pendiente para v1.0.0
-- Corregir #27 (un clic no abre la historia en el backlog, Módulo B).
-- Aprobar los RFC en votación (RFC-B-01, B-02, C-01 a C-04, A-16, A-17).
+- Aprobar los RFC en votación (RFC-A-16, A-17, B-01 a B-03, C-01 a C-04).
 - Rama `release/1.0.0`, PR a `main`, tag `v1.0.0` y ensayo de la demo.
 
 ## [0.3.0] — 2026-12-12
