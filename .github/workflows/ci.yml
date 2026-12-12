@@ -47,6 +47,9 @@ jobs:
       - name: Mostrar resumen de cobertura
         if: always()
         run: cat coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY" || true
+      # Falla el PR si Application baja del 70 % (RFC-A-12)
+      - name: Comprobar cobertura mínima
+        run: python3 backend/scripts/verificar_cobertura.py TestResults --minimo ScrumMate.Application=70
       - name: Publicar reporte de cobertura
         if: always()
         uses: actions/upload-artifact@v4
