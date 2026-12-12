@@ -7,7 +7,9 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core'
+import { useMemo } from 'react'
 import type { EstadoHistoria, Tablero } from '../../api/tipos'
+import { crearAnunciosKanban, INSTRUCCIONES_KANBAN } from '../../lib/anunciosKanban'
 import { COLUMNAS_KANBAN } from '../../lib/constantes'
 import ColumnaKanban from './ColumnaKanban'
 
@@ -40,6 +42,11 @@ export default function TableroKanban({
     useSensor(KeyboardSensor),
   )
 
+  const accesibilidad = useMemo(
+    () => ({ announcements: crearAnunciosKanban(tablero), screenReaderInstructions: INSTRUCCIONES_KANBAN }),
+    [tablero],
+  )
+
   function handleDragEnd({ active, over }: DragEndEvent) {
     if (!over || !ESTADOS.has(String(over.id))) return
     const destino = over.id as EstadoHistoria
@@ -54,7 +61,12 @@ export default function TableroKanban({
   )
 
   return (
-    <DndContext sensors={sensores} collisionDetection={closestCorners} onDragEnd={handleDragEnd}>
+    <DndContext
+      sensors={sensores}
+      collisionDetection={closestCorners}
+      onDragEnd={handleDragEnd}
+      accessibility={accesibilidad}
+    >
       <div className="flex gap-4 overflow-x-auto pb-4" aria-label="Tablero Kanban">
         {columnas.map((columna) => (
           <ColumnaKanban

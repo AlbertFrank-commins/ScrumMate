@@ -36,6 +36,12 @@ describe('puede', () => {
     expect(puede('Desarrollador', 'sugerirEstimacionIa')).toBe(true)
   })
 
+  it('solo el PO agrega criterios (RN-02); marcarlos no depende del rol', () => {
+    expect(puede('ProductOwner', 'agregarCriterio')).toBe(true)
+    expect(puede('ScrumMaster', 'agregarCriterio')).toBe(false)
+    expect(puede('Desarrollador', 'agregarCriterio')).toBe(false)
+  })
+
   it('devuelve false cuando no hay rol activo', () => {
     expect(puede(null, 'moverTarjeta')).toBe(false)
     expect(puede(null, 'crearHistoria')).toBe(false)

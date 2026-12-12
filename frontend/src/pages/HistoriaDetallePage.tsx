@@ -8,6 +8,8 @@ import BotonSugerirIa from '../components/ia/BotonSugerirIa'
 import Badge from '../components/ui/Badge'
 import Spinner from '../components/ui/Spinner'
 import type { Prioridad } from '../api/tipos'
+import { puede } from '../lib/permisos'
+import { useProyectoStore } from '../store/proyectoStore'
 
 const colorPrioridad: Record<Prioridad, 'peligro' | 'advertencia' | 'exito' | 'gris'> = {
   Critica: 'peligro',
@@ -31,6 +33,7 @@ export default function HistoriaDetallePage() {
   const agregarCriterio = useAgregarCriterio(historiaId)
   const marcarCriterio = useMarcarCriterio(historiaId)
   const asignar = useAsignar(historiaId)
+  const rolActual = useProyectoStore((s) => s.rolActual)
 
   if (isLoading) {
     return (
@@ -108,6 +111,7 @@ export default function HistoriaDetallePage() {
             agregarCriterio.mutate({ dado, cuando, entonces })
           }
           onMarcar={(id, cumplido) => marcarCriterio.mutate({ criterioId: id, cumplido })}
+          puedeAgregar={puede(rolActual, 'agregarCriterio')}
         />
         <GuardRol accion="generarCriteriosIa">
           <div className="mt-4 border-t border-gray-100 pt-3">

@@ -145,6 +145,8 @@ Recorrido de todas las pantallas contra la app real levantada con `docker compos
 
 **Resultado:** 13 de 14 funciones pasan; la estimación con IA falla en el backend (A-01). Se encontraron 6 defectos menores del frontend (B-01 a B-06), ninguno bloquea la demo.
 
+**Seguimiento:** B-01 a B-06 se corrigieron y se volvieron a probar en la app el mismo día ([RFC-B-02](rfc/RFC-B-02-correcciones-prueba-manual.md)). A-01 sigue abierto en el Módulo A.
+
 ## 3. Módulo C, E2E (2026-12-09)
 
 Las 6 pruebas de `e2e/tests/` (E2E-01 a E2E-06) están marcadas como `test.fixme`: **no se ejecutan todavía**. El workflow `e2e.yml` termina en verde, pero sin probar ningún flujo. Pendiente del Módulo C.
@@ -167,4 +169,5 @@ Cada commit nuevo añade aquí una fila con el resultado de sus pruebas y su RFC
 | 2026-12-11 | `7337db3` (`docs(adr)`) | A | [RFC-A-14](rfc/RFC-A-14-adr-y-plantilla-pr.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-14 § Evidencia |
 | 2026-12-11 | _este commit_ (`docs`) | Todos | [RFC-A-15](rfc/RFC-A-15-prd-changelog-informe.md) | Unit 225 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-15 § Evidencia |
 | 2026-12-11 | `722d2f5` (`docs(rfc)`) | B | [RFC-B-01](rfc/RFC-B-01-frontend-modulo-b.md) | sin cambios | 88 ✅ · 0 ❌ · tipos y lint sin errores | sin cambios | RFC-B-01 § Evidencia |
-| 2026-12-11 | _este commit_ (`test(web)`) | B | [RFC-B-01](rfc/RFC-B-01-frontend-modulo-b.md) | sin cambios | Prueba manual: 13/14 funciones ✅ · 6 defectos menores (B-01 a B-06) | sin cambios | Sección 2.1 |
+| 2026-12-11 | `e5a080e` (`test(web)`) | B | [RFC-B-01](rfc/RFC-B-01-frontend-modulo-b.md) | sin cambios | Prueba manual: 13/14 funciones ✅ · 6 defectos menores (B-01 a B-06) | sin cambios | Sección 2.1 |
+| 2026-12-11 | _este commit_ (`fix(web)`) | B | [RFC-B-02](rfc/RFC-B-02-correcciones-prueba-manual.md) | sin cambios | 99 ✅ · 0 ❌ (11 nuevas) · build y lint sin errores · B-01 a B-06 verificados en la app | sin cambios | RFC-B-02 § Evidencia |
