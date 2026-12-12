@@ -7,6 +7,8 @@ images:
     newTag: develop
   - name: ghcr.io/albertfrank-commins/scrummate-web
     newTag: develop
+  - name: ghcr.io/albertfrank-commins/scrummate-migraciones
+    newTag: develop
 replicas:
   - name: api
     count: 1

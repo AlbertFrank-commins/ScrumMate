@@ -91,4 +91,15 @@ public class LlmRespuestaValidatorTests
         _validador.IntentarValidar<RespuestaEstimacion>(respuesta, out _, out var error).Should().BeFalse();
         error.Should().Be("La respuesta no contiene un objeto JSON.");
     }
+
+    [Fact]
+    public void Validar_EstimacionSinJustificacion_EsValidaYSeCompletaAlNormalizar()
+    {
+        var respuesta = _validador.Validar<RespuestaEstimacion>("{ \"puntos\": 5, \"justificacion\": \"\" }");
+
+        RespuestasIa.Normalizar(ref respuesta).Should().BeNull();
+
+        respuesta.Puntos.Should().Be(5);
+        respuesta.Justificacion.Should().Be(RespuestasIa.JustificacionPorDefecto);
+    }
 }

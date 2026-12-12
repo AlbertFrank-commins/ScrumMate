@@ -1,0 +1,6 @@
+{
+  "criterios": [
+    { "dado": "un usuario con credenciales válidas", "cuando": "pulsa Entrar", "entonces": "ve la lista de sus proyectos" },
+    { "dado": "una contraseña incorrecta", "cuando": "pulsa Entrar", "entonces": "ve un mensaje de error y sigue en el login" }
+  ]
+}

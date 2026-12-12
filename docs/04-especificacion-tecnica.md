@@ -4,7 +4,58 @@
 
 ## Arquitectura y capas
 
-> TODO (Albert)
+El backend es una API REST en ASP.NET Core 8 con Clean Architecture: cuatro proyectos y las dependencias apuntan hacia el dominio ([ADR-004](adr/ADR-004-clean-architecture.md)).
+
+```mermaid
+flowchart LR
+    Web["web (React + Nginx)"] -->|"/api/v1 · JWT"| Api
+    subgraph Backend
+        Api["ScrumMate.Api<br/>controladores, middleware, Program.cs"]
+        App["ScrumMate.Application<br/>casos de uso MediatR, validadores, interfaces"]
+        Dom["ScrumMate.Domain<br/>entidades, reglas RN-01 a RN-10"]
+        Inf["ScrumMate.Infrastructure<br/>EF Core, JWT, BCrypt, Ollama"]
+        Api --> App
+        Api --> Inf
+        Inf --> App
+        App --> Dom
+    end
+    Inf --> Db[("PostgreSQL 16")]
+    Inf --> Ollama["Ollama · qwen2.5:3b"]
+```
+
+| Proyecto | Depende de | Contiene |
+| --- | --- | --- |
+| `ScrumMate.Domain` | nada | Entidades (`Proyecto`, `Historia`, `Sprint`…), enums y las reglas de negocio dentro de sus métodos. Lanza `ReglaNegocioException` con el código de la regla. |
+| `ScrumMate.Application` | Domain | Un comando o consulta de MediatR por caso de uso, con su handler y su validador de FluentValidation; DTOs; interfaces de repositorios, `IUnitOfWork`, `ILlmProvider`, `IAsistenteIaService`. |
+| `ScrumMate.Infrastructure` | Application | `AppDbContext` (EF Core + Npgsql, nombres en snake_case), repositorios, `UnitOfWork`, JWT, BCrypt, `AutorizacionProyecto`, `OllamaProvider`, `FilePromptRepository`, health checks y `DbSeeder`. |
+| `ScrumMate.Api` | Application, Infrastructure | 6 controladores, `ManejoErroresMiddleware`, autenticación, CORS, Swagger, health checks y arranque. |
+
+**Recorrido de una petición:**
+
+1. `UseSerilogRequestLogging` registra la petición y el código final.
+2. `ManejoErroresMiddleware` captura cualquier excepción y la convierte en ProblemDetails (tabla de abajo).
+3. CORS (`Cors:Origen`), autenticación JWT y autorización (`[Authorize]`).
+4. El controlador envía un comando o consulta con `IMediator.Send` (o `CreateStream` para el chat).
+5. `ValidationBehavior` (y `StreamValidationBehavior` en el chat) ejecuta los validadores; si alguno falla, el handler no se ejecuta.
+6. El handler comprueba el rol con `IAutorizacionProyecto`, carga las entidades por los repositorios, llama a los métodos del dominio y guarda con `IUnitOfWork.GuardarCambiosAsync`.
+7. Devuelve un DTO; las entidades nunca salen de la API.
+
+**De excepción a respuesta HTTP:**
+
+| Excepción | HTTP | Cuándo |
+| --- | --- | --- |
+| `ValidationException` | 400 | Un validador falló; `errors` trae los mensajes por campo |
+| `ArgumentException` | 400 | Un valor inválido que detecta el dominio |
+| `CredencialesInvalidasException` | 401 | Correo o contraseña incorrectos |
+| `ProhibidoException` | 403 | No es miembro o no tiene el rol |
+| `NoEncontradoException` | 404 | El recurso no existe |
+| `ConflictoException` | 409 | Correo repetido, ya es miembro, asignado no miembro… |
+| `ReglaNegocioException` | 409 | Una regla RN-XX; `detail` = "Regla RN-XX" |
+| `RespuestaIaInvalidaException` | 502 | El modelo no devolvió el JSON esperado tras el reintento |
+| `IaNoDisponibleException` | 503 | Ollama apagado, sin modelo o sin respuesta a tiempo |
+| cualquier otra | 500 | Error inesperado (se registra en el log) |
+
+El índice único `ux_sprints_un_activo_por_proyecto` también se traduce a 409 RN-01 en `UnitOfWork`, por si dos peticiones inician sprints a la vez.
 
 ## Endpoints y contrato
 
@@ -133,7 +184,7 @@ La IA corre en local con **Ollama** (modelo `qwen2.5:3b` por defecto). Ninguna p
 | --- | --- | --- | --- |
 | GET | `/api/v1/ia/estado` | Autenticado | 200 `{ disponible, modelo, mensaje }` |
 | GET | `/health` | Público | 200 si la API está viva (no revisa dependencias) |
-| GET | `/health/ready` | Público | 200 con `{ estado, dependencias }`. Si Ollama no responde: `Degraded`, sigue siendo 200 |
+| GET | `/health/ready` | Público | 200 con `{ estado, dependencias }` (`postgres` y `ollama`). Si Ollama no responde: `Degraded`, sigue siendo 200. Si PostgreSQL no responde: `Unhealthy`, **503** |
 
 - `ia/estado` sirve para que el frontend active o desactive los botones de IA y muestre el `mensaje` (por ejemplo, "el modelo no está descargado").
 - Errores de las funciones de IA (commit 11):
@@ -191,16 +242,79 @@ Si el cuerpo no se puede leer (JSON mal formado, un enum que no existe como `"Vo
 { "title": "Hay datos inválidos en la solicitud.", "status": 400, "errors": { "nuevoEstado": ["El valor enviado no es válido."] } }
 ```
 
-> TODO (Albert): resto de endpoints a medida que se implementen.
+Los 43 endpoints de los 6 controladores están en las tablas de arriba. Swagger los lista con sus esquemas en `http://localhost:5080/swagger` (Compose) cuando la API corre.
 
 ## Flujo de la IA
 
-> TODO (Albert)
+Toda función de IA sigue el mismo camino: el modelo **sugiere**, la API valida y guarda la sugerencia como pendiente, y solo al aceptar cambia el backlog (RN-10, [ADR-002](adr/ADR-002-ollama-local.md)).
+
+```mermaid
+sequenceDiagram
+    actor U as Usuario
+    participant W as web
+    participant A as API (AsistenteIaService)
+    participant P as prompts/*.v1.md
+    participant O as Ollama
+    participant D as PostgreSQL
+    U->>W: Pide sugerencias (idea, historia o sprint)
+    W->>A: POST .../ia/...
+    A->>P: Plantilla + variables del proyecto
+    A->>O: POST /api/chat (format: json)
+    O-->>A: JSON
+    alt JSON no válido
+        A->>O: Reintento con el error explicado
+        O-->>A: JSON
+    end
+    A->>D: sugerencias_ia (aceptada = null)
+    A-->>W: { sugerenciaId, ... } · "Sugerido por IA"
+    U->>W: Revisa, edita y acepta
+    W->>A: POST /ia/sugerencias/{id}/aceptar
+    A->>D: Crea historias / criterios / puntos
+```
+
+| Paso | Pieza | Detalle |
+| --- | --- | --- |
+| 1. Plantilla | `FilePromptRepository` | Lee `prompts/<nombre>.v1.md`, quita la cabecera y reemplaza `{{variables}}`. Falla si falta una. |
+| 2. Llamada | `OllamaProvider` (`ILlmProvider`) | `POST /api/chat` con `format: "json"`; el chat usa `stream: true`. Tiempo máximo `Ollama:TimeoutSegundos`. |
+| 3. Validación | `LlmRespuestaValidator` | Extrae el JSON aunque venga con texto alrededor y comprueba campos obligatorios, listas y puntos Fibonacci. |
+| 4. Reintento | `AsistenteIaService` | Un solo reintento con el error en el mensaje; si vuelve a fallar → 502 y no se guarda nada. |
+| 5. Registro | `sugerencias_ia` | Tipo, entrada, salida JSON, modelo, duración y objetivo; `aceptada = null`. |
+| 6. Aceptar o rechazar | `AceptarSugerenciaHandler`, `RechazarSugerenciaHandler` | Aceptar aplica los cambios (con `salidaEditadaJson` si el usuario editó). Una sugerencia ya resuelta → 409 RN-10. |
+
+Las plantillas cambian por PR como el código; una prueba unitaria comprueba que las 5 usan exactamente las variables que declaran. En CI y en las pruebas de integración, `FakeLlmProvider` reemplaza a Ollama con respuestas fijas.
 
 ## Seguridad
 
-> TODO (Albert)
+| Tema | Cómo se hace |
+| --- | --- |
+| Autenticación | JWT HS256 firmado con `Jwt:Secret` (mínimo 32 caracteres). Se validan emisor, audiencia, firma y vencimiento, con 1 minuto de tolerancia. Dura `Jwt:ExpiracionMinutos` (480). |
+| Contraseñas | BCrypt con factor 11. Nunca se guardan ni se registran en texto plano. Política: 8 a 72 caracteres, al menos una letra y un número. |
+| Autorización | Todo endpoint, salvo registro, login y health, exige token. Cada handler llama a `IAutorizacionProyecto.ExigirMiembroAsync` o `ExigirRolAsync` (PO, SM o Dev por proyecto). Un usuario ajeno recibe 403. |
+| Reglas por rol | Solo el PO crea y prioriza historias (RN-02); solo el SM crea, inicia y cierra sprints (RN-03); siempre queda al menos un PO (RN-09). |
+| Entradas | FluentValidation en cada comando; JSON mal formado o enums inválidos → 400 en español, sin detalles internos. |
+| Errores | `ManejoErroresMiddleware` devuelve ProblemDetails sin pila de llamadas; los 500 se registran con Serilog. |
+| CORS | Solo el origen `Cors:Origen` (por defecto `http://localhost:5173`). |
+| Secretos | Fuera del repositorio: `.env` (ignorado por Git), GitHub Secrets y `k8s/base/secret.example.yaml` como plantilla. `appsettings.json` deja `Jwt:Secret` vacío. |
+| IA y datos | El modelo corre en local (Ollama): los datos del proyecto no salen de la máquina. Lo que genera no se guarda sin que el usuario lo acepte (RN-10). |
+| Datos demo | Solo en `Development` con `Demo:Sembrar=true`; en producción queda en `false`. |
 
 ## Configuración
 
-> TODO (Albert)
+La API lee `appsettings.json`, luego `appsettings.{Entorno}.json` y luego variables de entorno; cada nivel pisa al anterior. En variables, `:` se escribe `__` (por ejemplo `Jwt__Secret`).
+
+| Clave | Valor por defecto | Para qué sirve |
+| --- | --- | --- |
+| `ConnectionStrings:Default` | `Host=localhost;Port=5432;Database=scrummate;…` | Conexión a PostgreSQL. En Compose: `Host=db`. |
+| `Jwt:Secret` | vacío (Development trae uno de prueba) | Clave para firmar los tokens. **Obligatoria** fuera de Development. |
+| `Jwt:Issuer` / `Jwt:Audience` | `scrummate` / `scrummate-web` | Emisor y audiencia del token. |
+| `Jwt:ExpiracionMinutos` | `480` | Duración de la sesión. |
+| `Ollama:BaseUrl` | `http://localhost:11434` | Dirección de Ollama. En Compose: `http://ollama:11434`. |
+| `Ollama:Model` | `qwen2.5:3b` | Modelo que usa el asistente. |
+| `Ollama:TimeoutSegundos` | `120` | Tiempo máximo de una respuesta antes del 503. |
+| `Ollama:RutaPrompts` | `../../../prompts` | Carpeta de las plantillas. En la imagen Docker: `/app/prompts`. |
+| `Demo:Sembrar` | `false` (`true` en Development) | Crea los datos de demostración al arrancar ([RFC-A-11](rfc/RFC-A-11-datos-demo.md)). |
+| `Cors:Origen` | `http://localhost:5173` | Origen del frontend permitido. |
+| `Serilog:MinimumLevel` | `Information` | Nivel del log; EF Core y ASP.NET Core en `Warning`. |
+| `ASPNETCORE_ENVIRONMENT` | `Production` | `Development` aplica migraciones al arrancar, siembra la demo y carga `appsettings.Development.json`. |
+
+Las variables que usa Docker Compose están en `.env.example`; en Kubernetes, en `k8s/base/configmap.yaml` y en el Secret.

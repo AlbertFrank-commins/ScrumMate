@@ -12,7 +12,7 @@ public sealed record RespuestaHistorias(IReadOnlyList<HistoriaSugeridaDto> Histo
 
 public sealed record RespuestaCriterios(IReadOnlyList<CriterioSugeridoDto> Criterios);
 
-public sealed record RespuestaEstimacion(int Puntos, string Justificacion);
+public sealed record RespuestaEstimacion(int Puntos, string? Justificacion);
 
 public sealed record RespuestaResumen(string Avance, IReadOnlyList<string> Bloqueos, IReadOnlyList<string> Riesgos, string Recomendacion);
 

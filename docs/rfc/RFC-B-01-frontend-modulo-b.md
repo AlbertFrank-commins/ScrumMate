@@ -2,9 +2,9 @@
 
 - **Autor:** Eliana (Módulo B)
 - **Módulos afectados:** A, B, C
-- **Estado:** En discusión
-- **Fecha:** 2026-12-02
-- **Commit:** `feat(web): implementar el frontend completo del Módulo B` (rama `feature/modulo-b-frontend`)
+- **Estado:** En votación (se aprueba con el PR que actualiza este RFC)
+- **Fecha del cambio:** 2026-12-02 · **Revisado:** 2026-12-11
+- **Commits:** `ad87b66` (`feat(web): implementar el frontend completo del Módulo B`) y `9f58ef3` (`fix(web): alinear tipos y nulos con la API publicada en develop`); entraron a `develop` con el PR #12 (`a20e5fe`, v0.2.0)
 
 ## Problema
 
@@ -30,17 +30,21 @@ Calidad: 88 pruebas con Vitest, React Testing Library y MSW; typecheck y lint si
 
 ## Impacto en contrato de API, base de datos o prompts
 
-**Sí afecta el contrato de la API (Módulo A).** El manual no define estos formatos, así que el frontend asume lo siguiente. Albert debe confirmarlo o proponer otra forma antes de implementar los endpoints:
+**Sí afecta el contrato de la API (Módulo A).** El manual no definía estos formatos, así que el frontend los propuso. El 2026-12-11 se compararon con la API ya implementada en `develop` (`55ecbe7`):
 
-1. `GET /proyectos` devuelve por proyecto `miRol` y `cantidadMiembros`.
-2. `GET /historias/{id}` devuelve `{ historia, criterios }`.
-3. `PUT /proyectos/{id}/backlog/orden` recibe `{ historiaIds }`.
-4. `PATCH /historias/{id}/estado` recibe `{ nuevoEstado }`.
-5. `GET /sprints/{id}/tablero` devuelve `{ sprintId, columnas: [{ estado, puntos, historias }] }`; las fechas de sprint se envían como `YYYY-MM-DD`.
-6. `POST /proyectos/{id}/ia/historias` recibe `{ idea }`.
-7. `POST /ia/sugerencias/{id}/aceptar` recibe `{ salidaEditadaJson }`: la salida de la IA con la misma forma que devuelve el prompt (por ejemplo `{"historias":[...]}`), ya editada por el usuario.
-8. `POST /proyectos/{id}/ia/chat` recibe `{ pregunta }` y responde eventos SSE `data: <fragmento>` que terminan con `data: [DONE]`.
-9. "Historias por estado" (`ObtenerResumenEstadosQuery`) no tiene endpoint en el manual; mientras no exista, se calcula con el tablero del sprint activo.
+| # | Formato que usa el frontend | En la API (`develop`) | Estado |
+| --- | --- | --- | --- |
+| 1 | `GET /proyectos` devuelve por proyecto `miRol` y `cantidadMiembros` | `ProyectoResumenDto(Id, Nombre, Descripcion, MiRol, CantidadMiembros)` | Coincide |
+| 2 | `GET /historias/{id}` devuelve `{ historia, criterios }` | `HistoriaDetalleDto(Historia, Criterios)` | Coincide |
+| 3 | `PUT /proyectos/{id}/backlog/orden` recibe `{ historiaIds }` | `ReordenarBacklogCommand(ProyectoId, HistoriaIds)` | Coincide |
+| 4 | `PATCH /historias/{id}/estado` recibe `{ nuevoEstado }` | `CambiarEstadoHistoriaCommand(NuevoEstado)` | Coincide |
+| 5 | `GET /sprints/{id}/tablero` devuelve `{ sprintId, columnas: [{ estado, puntos, historias }] }`; fechas `YYYY-MM-DD` | `TableroDto(SprintId, Columnas)`, `ColumnaDto(Estado, Puntos, Historias)`; fechas `DateOnly` | Coincide |
+| 6 | `POST /proyectos/{id}/ia/historias` recibe `{ idea }` | `GenerarHistoriasCommand(Idea)` | Coincide |
+| 7 | `POST /ia/sugerencias/{id}/aceptar` recibe `{ salidaEditadaJson }` | `AceptarSugerenciaCommand(SalidaEditadaJson)` (opcional) | Coincide |
+| 8 | `POST /proyectos/{id}/ia/chat` recibe `{ pregunta }` y responde SSE que termina con `data: [DONE]` | Cada evento es `data: "<fragmento en JSON>"` y el último `data: [DONE]` | Coincide: el frontend decodifica el fragmento si viene como cadena JSON y, si no, lo usa tal cual |
+| 9 | "Historias por estado" en Reportes | Existe `GET /proyectos/{id}/resumen-estados` (`ResumenEstadosDto(PorHacer, EnProgreso, EnRevision, Hecho)`) | Ver corrección abajo |
+
+**Corrección del punto 9.** La versión anterior de este RFC decía que "Historias por estado" no tenía endpoint. Albert lo agregó en RFC-A-07 (`85194ca`). Ese endpoint cuenta las historias **de todo el proyecto** y **sin puntos**, mientras que Reportes muestra el estado **del sprint elegido**, con historias y puntos por columna. Por eso Reportes sigue calculando ese panel con `GET /sprints/{id}/tablero`, que ya trae las dos cosas, y no se cambia código. Si más adelante se quiere un resumen de todo el proyecto, se usaría `resumen-estados` en otra tarjeta.
 
 No cambia la base de datos ni los prompts.
 
@@ -54,8 +58,26 @@ No cambia la base de datos ni los prompts.
 - **WebSocket para el chat:** el manual ya fija SSE.
 - **Validar permisos solo en el backend:** la interfaz mostraría botones que siempre fallan con 403.
 
+## Evidencia de pruebas
+
+Ejecutado el 2026-12-11 sobre `develop` (`55ecbe7`), con `npm ci` en `frontend/` (ver `docs/12-log-pruebas.md`, sección 5):
+
+| Verificación | Comando | Resultado |
+| --- | --- | --- |
+| Pruebas (Vitest + RTL + MSW) | `npm test` | 88 de 88 aprobadas en 22 archivos, 0 fallidas |
+| Tipos | `npx tsc --noEmit` | Sin errores |
+| Lint | `npm run lint` | Sin errores ni advertencias |
+
+Desde la ejecución anterior (sección 2 del log, sobre v0.2.0) solo cambió `frontend/nginx.conf` (Módulo C); el código del frontend es el mismo.
+
+**Verificación del contrato:** cada fila de la tabla de impacto se comprobó contra los DTO y controladores de `backend/src` en `55ecbe7`.
+
+**Defectos encontrados:** ninguno.
+
 ## Votación del equipo
 
 - [ ] Albert
-- [ ] Eliana
+- [x] Eliana
 - [ ] Ezequiel
+
+_Albert y Ezequiel marcan su casilla al aprobar el PR; con los tres votos el estado pasa a "Aprobado"._

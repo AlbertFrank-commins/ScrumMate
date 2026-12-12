@@ -23,3 +23,13 @@ export function iniciales(nombre: string): string {
     .join('')
     .toUpperCase()
 }
+
+/** 19.384 → "19,4" (formato en español, como mucho un decimal). */
+export function formatearPuntos(puntos: number): string {
+  return new Intl.NumberFormat('es', { maximumFractionDigits: 1 }).format(puntos)
+}
+
+/** (1, 'historia', 'historias') → "1 historia"; (3, …) → "3 historias". */
+export function pluralizar(cantidad: number, singular: string, plural: string): string {
+  return `${cantidad} ${cantidad === 1 ? singular : plural}`
+}

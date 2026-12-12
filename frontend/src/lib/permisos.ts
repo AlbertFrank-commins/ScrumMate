@@ -2,6 +2,7 @@ import type { RolProyecto } from '../api/tipos'
 
 export type Accion =
   | 'crearHistoria'
+  | 'agregarCriterio'
   | 'priorizarBacklog'
   | 'gestionarSprint'
   | 'gestionarMiembros'
@@ -13,6 +14,7 @@ export type Accion =
 const PERMISOS_POR_ROL: Record<RolProyecto, ReadonlySet<Accion>> = {
   ProductOwner: new Set<Accion>([
     'crearHistoria',
+    'agregarCriterio',
     'priorizarBacklog',
     'gestionarMiembros',
     'generarHistoriasIa',

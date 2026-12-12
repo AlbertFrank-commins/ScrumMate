@@ -79,9 +79,10 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-// /health: la API está viva (sin dependencias). /health/ready: además revisa Ollama.
-// TODO (Albert, commit 12): chequeo de PostgreSQL en /health/ready.
+// /health: la API está viva (sin dependencias).
+// /health/ready: PostgreSQL (Unhealthy → 503 si no responde) y Ollama (Degraded → 200 si no responde).
 builder.Services.AddHealthChecks()
+    .AddCheck<PostgresHealthCheck>("postgres", tags: ["ready"])
     .AddCheck<OllamaHealthCheck>("ollama", tags: ["ready"]);
 
 builder.Services.AddCors(options => options.AddPolicy("web", policy => policy
@@ -121,13 +122,22 @@ if (app.Environment.IsDevelopment())
     try
     {
         await db.Database.MigrateAsync();
+
+        // Datos de demostración (Demo:Sembrar). Solo la primera vez: si ya existen, no hace nada.
+        if (app.Configuration.GetValue<bool>(DbSeeder.SeccionConfiguracion))
+        {
+            var seeder = scope.ServiceProvider.GetRequiredService<DbSeeder>();
+            if (await seeder.SembrarAsync())
+            {
+                app.Logger.LogInformation("Datos de demostración creados. Entra con {Email} / {Password}.",
+                    DbSeeder.EmailProductOwner, DbSeeder.PasswordDemo);
+            }
+        }
     }
     catch (Exception ex)
     {
-        app.Logger.LogError(ex, "No se pudieron aplicar las migraciones. ¿Está corriendo PostgreSQL? (docker compose up -d db)");
+        app.Logger.LogError(ex, "No se pudieron aplicar las migraciones o los datos demo. ¿Está corriendo PostgreSQL? (docker compose up -d db)");
     }
-
-    // TODO (Albert): ejecutar DbSeeder.SembrarAsync() cuando esté implementado.
 }
 
 app.Run();

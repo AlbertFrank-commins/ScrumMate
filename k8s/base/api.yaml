@@ -27,7 +27,6 @@ spec:
           resources:
             requests: { cpu: 100m, memory: 128Mi }
             limits: { cpu: 500m, memory: 512Mi }
-      # TODO (Ezequiel): Job de migraciones (bundle de EF) antes de actualizar la API.
 ---
 apiVersion: v1
 kind: Service
