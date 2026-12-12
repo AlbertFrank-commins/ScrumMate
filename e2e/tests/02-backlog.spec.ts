@@ -25,12 +25,12 @@ test.describe('E2E-02 Proyecto y backlog', () => {
       await modal.getByLabel('Título').fill(historia.titulo)
       await modal.getByRole('button', { name: 'Guardar historia' }).click()
       await expect(modal).toBeHidden()
-      await expect(page.getByRole('button', { name: `Ver detalle de historia: ${historia.titulo}` })).toBeVisible()
+      await expect(page.getByLabel(`Ver detalle de historia: ${historia.titulo}`, { exact: true })).toBeVisible()
     }
 
     // 3. Estimar cada historia desde su detalle (botones Fibonacci, RN-04)
     for (const historia of historias) {
-      await page.getByRole('button', { name: `Ver detalle de historia: ${historia.titulo}` }).click()
+      await page.getByLabel(`Ver detalle de historia: ${historia.titulo}`, { exact: true }).click()
       await expect(page.getByRole('heading', { name: historia.titulo })).toBeVisible()
 
       const selector = page.getByRole('group', { name: 'Puntos de historia' })
@@ -46,7 +46,7 @@ test.describe('E2E-02 Proyecto y backlog', () => {
 
     // 4. En el backlog cada historia muestra sus puntos
     for (const historia of historias) {
-      const fila = page.getByRole('button', { name: `Ver detalle de historia: ${historia.titulo}` })
+      const fila = page.getByLabel(`Ver detalle de historia: ${historia.titulo}`, { exact: true })
       await expect(fila).toContainText(historia.puntos)
     }
   })

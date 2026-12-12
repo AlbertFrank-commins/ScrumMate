@@ -34,7 +34,7 @@ test.describe('E2E-01 Registro e inicio de sesión', () => {
     await page.getByLabel('Contraseña').fill('ClaveIncorrecta1')
     await page.getByRole('button', { name: 'Iniciar sesión' }).click()
 
-    await expect(page.getByRole('alert')).toBeVisible()
+    await expect(page.getByRole('main').getByRole('alert')).toContainText('Correo o contraseña incorrectos')
     await expect(page).toHaveURL(/\/login$/)
   })
 })

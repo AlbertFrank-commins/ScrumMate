@@ -35,6 +35,6 @@ test.describe('E2E-05 Asistente IA', () => {
     await expect(page.getByRole('status').filter({ hasText: 'agregadas al backlog' })).toBeVisible()
 
     // 4. La historia aceptada aparece en el backlog
-    await expect(page.getByRole('button', { name: `Ver detalle de historia: ${titulo}` })).toBeVisible()
+    await expect(page.getByLabel(`Ver detalle de historia: ${titulo}`, { exact: true })).toBeVisible()
   })
 })

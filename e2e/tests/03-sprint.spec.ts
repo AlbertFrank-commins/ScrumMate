@@ -63,10 +63,10 @@ test.describe('E2E-03 Ciclo de sprint', () => {
     // 4. Mueve una historia por el Kanban hasta Hecho (RN-07: pasa por En revisión)
     await tarjeta.getByRole('link', { name: 'Ver tablero' }).click()
     await expect(page.getByRole('heading', { name: `Tablero · ${sprint}` })).toBeVisible()
-    const historia = page.getByRole('button', { name: `Ver detalle de historia: ${terminada}` })
+    const historia = page.getByLabel(`Ver detalle de historia: ${terminada}`, { exact: true })
     for (const estado of ['EnProgreso', 'EnRevision', 'Hecho'] as const) {
       await arrastrar(page, historia, columnaKanban(page, estado))
-      await expect(columnaKanban(page, estado).getByRole('button', { name: `Ver detalle de historia: ${terminada}` })).toBeVisible()
+      await expect(columnaKanban(page, estado).getByLabel(`Ver detalle de historia: ${terminada}`, { exact: true })).toBeVisible()
     }
     await expect(page.getByText('3 de 8 puntos completados')).toBeVisible()
 
