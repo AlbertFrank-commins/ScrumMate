@@ -2,7 +2,7 @@
 
 - **Autor:** Ezequiel (Módulo C)
 - **Módulos afectados:** C (workflows), A y B (sus pruebas quedan registradas)
-- **Estado:** En discusión (se aprueba con el PR)
+- **Estado:** Integrado en `develop`; voto final en [RFC-A-18](RFC-A-18-cierre-version-1-0-0.md)
 - **Fecha del cambio:** 2026-12-10
 - **Commits:** `2405272` ci: guardar los resultados de las pruebas como archivos descargables · `0c57909` ci: hacer fallar el PR si la cobertura de Application baja del 70 % (RFC-A-12)
 

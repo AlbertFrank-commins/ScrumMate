@@ -2,7 +2,7 @@
 
 - **Autor:** Albert (Módulo A), para todo el equipo
 - **Módulos afectados:** A, B, C
-- **Estado:** En discusión (se aprueba con el PR)
+- **Estado:** Integrado en `develop`; voto final en [RFC-A-18](RFC-A-18-cierre-version-1-0-0.md)
 - **Fecha del cambio:** 2026-12-12
 - **Commits:** `docs: cerrar los documentos después de la integración de v0.3.0` (el hash queda en el PR)
 

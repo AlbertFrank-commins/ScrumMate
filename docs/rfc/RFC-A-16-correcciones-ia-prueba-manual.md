@@ -2,7 +2,7 @@
 
 - **Autor:** Albert (Módulo A)
 - **Módulos afectados:** A (B ve el resultado en la pantalla de estimación y en el chat)
-- **Estado:** En discusión (se aprueba con el PR)
+- **Estado:** Integrado en `develop`; voto final en [RFC-A-18](RFC-A-18-cierre-version-1-0-0.md)
 - **Fecha del cambio:** 2026-12-12
 - **Commits:** `fix(ia): estimación sin justificación y avance del sprint en el chat` (el hash queda en el PR)
 
@@ -13,7 +13,7 @@ La prueba manual del Módulo B con los usuarios demo (`docs/12-log-pruebas.md`, 
 | ID | Severidad | Qué pasaba | Causa |
 | --- | --- | --- | --- |
 | A-01 | Alta | `POST /historias/{id}/ia/estimacion` respondía 502 en todas las historias: `qwen2.5:3b` devolvía `justificacion` vacía en los 2 intentos | La plantilla `estimar.v1.md` le mostraba al modelo el ejemplo `{ "puntos": 0, "justificacion": "" }`, y el modelo copiaba la cadena vacía. El validador exige textos no vacíos, así que fallaba dos veces y respondía 502 |
-| A-02 | Observación | En el chat, el modelo dijo "80 % de los puntos (13/21)" cuando el avance real era 62 % | El contexto daba los puntos comprometidos y terminados, pero el modelo tenía que hacer la división y la hacía mal /
+| A-02 | Observación | En el chat, el modelo dijo "80 % de los puntos (13/21)" cuando el avance real era 62 % | El contexto daba los puntos comprometidos y terminados, pero el modelo tenía que hacer la división y la hacía mal |
 
 ## Propuesta
 

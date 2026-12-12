@@ -2,7 +2,7 @@
 
 - **Autor:** Albert, en apoyo al Módulo B (Eliana revisa y vota)
 - **Módulos afectados:** B (C: la prueba E2E-02 vuelve a usar el clic)
-- **Estado:** En discusión (se aprueba con el PR)
+- **Estado:** Integrado en `develop`; voto final en [RFC-A-18](RFC-A-18-cierre-version-1-0-0.md)
 - **Fecha del cambio:** 2026-12-12
 - **Commits:** `fix(web): abrir la historia del backlog con un clic` en la rama `fix/27-clic-backlog` (el hash queda en el PR)
 

@@ -1,6 +1,6 @@
 # Log de pruebas
 
-**Responsable:** cada módulo registra sus ejecuciones · **Creado por:** Albert (Módulo A) · **Última actualización:** 2026-12-11
+**Responsable:** cada módulo registra sus ejecuciones · **Creado por:** Albert (Módulo A) · **Última actualización:** 2026-12-12
 
 Registro de las ejecuciones de pruebas del proyecto: qué se probó, sobre qué commit, con qué resultado y dónde está la evidencia. Complementa al plan de pruebas (`docs/08-plan-pruebas.md`), que dice **qué** se debe probar; este documento dice **qué se probó y qué salió**.
 
@@ -220,4 +220,5 @@ Cada commit nuevo añade aquí una fila con el resultado de sus pruebas y su RFC
 | 2026-12-12 | `830eb44` (`fix(ia)`) | A | [RFC-A-16](rfc/RFC-A-16-correcciones-ia-prueba-manual.md) | Unit 229 ✅ (4 nuevas) · Integración 31 ✅ · 0 ❌ | 99 ✅ (código unido) | sin cambios | RFC-A-16 § Evidencia; A-01 y A-02 |
 | 2026-12-12 | `87861e4` (`docs`) | Todos | [RFC-A-17](rfc/RFC-A-17-documentos-tras-integracion.md) | Unit 229 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-17 § Evidencia; línea base `v0.3.0` |
 | 2026-12-12 | `9ed18e5` (`test(ia)`) | A | [RFC-A-16](rfc/RFC-A-16-correcciones-ia-prueba-manual.md) | sin cambios | sin cambios | sin cambios | Reprueba en la app: 5/5 ✅ (sección 2.2); A-01 y A-02 cerrados |
-| 2026-12-12 | _este commit_ (`fix(web)`) | B | [RFC-B-03](rfc/RFC-B-03-clic-en-el-backlog.md) | sin cambios | 100 ✅ (1 nueva) · 0 ❌ · build y lint sin errores | E2E-02 pasa a usar clic (pendiente de ejecutar en Actions) | RFC-B-03 § Evidencia; cierra #27 |
+| 2026-12-12 | `5e67f79` (`fix(web)`) | B | [RFC-B-03](rfc/RFC-B-03-clic-en-el-backlog.md) | sin cambios | 100 ✅ (1 nueva) · 0 ❌ · build y lint sin errores | E2E-02 pasa a usar clic (pendiente de ejecutar en Actions) | RFC-B-03 § Evidencia; cierra #27 |
+| 2026-12-12 | _este commit_ (`docs(release)`) | Todos | [RFC-A-18](rfc/RFC-A-18-cierre-version-1-0-0.md) | Unit 229 ✅ · Integración 31 ✅ · 0 ❌ | 100 ✅ · 0 ❌ · build y lint sin errores | Las corre el workflow `release` con el tag `v1.0.0` | RFC-A-18 § Evidencia; sobre `develop` en `332cfd2` |

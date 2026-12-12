@@ -2,20 +2,21 @@
 
 Todas las versiones de ScrumMate. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/). Cada versión es una línea base (`docs/11-lineas-base.md`): un tag sobre `main` con su GitHub Release.
 
-## [Sin publicar] — camino a v1.0.0
+## [Sin publicar]
 
-En `develop`, todavía no en `main`.
+Nada todavía: todo lo de `develop` entró en `v1.0.0`.
+
+## [1.0.0] — 2026-12-12
+
+Línea base LB-3 Producto: versión final de la entrega (PR de `release/1.0.0` a `main`, tag `v1.0.0`). Backend 229 + 31, frontend 100 y E2E 6 ✅.
 
 ### Corregido
-- **#27:** un clic en una historia del backlog la abre; el arrastre empieza al mover 5 px. E2E-02 vuelve a usar el clic (RFC-B-03).
+- **#27:** un clic en una historia del backlog abre su detalle; el arrastre empieza al mover 5 px, igual que en el tablero Kanban. E2E-02 vuelve a usar el clic (`5e67f79`, RFC-B-03).
 
 ### Agregado
-- Reprueba en la app de A-01 y A-02: 5 de 5 correctas (`docs/12-log-pruebas.md`, sección 2.2).
-- Documentos cerrados después de la integración: registro de líneas base (`docs/11`), informe final actualizado (`docs/13`), métricas confirmadas en el PRD y nota de migraciones del doc 05 (RFC-A-17).
-
-### Pendiente para v1.0.0
-- Aprobar los RFC en votación (RFC-A-16, A-17, B-01 a B-03, C-01 a C-04).
-- Rama `release/1.0.0`, PR a `main`, tag `v1.0.0` y ensayo de la demo.
+- Reprueba en la app de A-01 y A-02: 5 de 5 correctas (`9ed18e5`, RFC-A-16; `docs/12-log-pruebas.md`, sección 2.2).
+- Documentos cerrados después de la integración: registro de líneas base (`docs/11`), informe final actualizado (`docs/13`), métricas confirmadas en el PRD y nota de migraciones del doc 05 (`87861e4`, RFC-A-17).
+- Acta del Sprint 4, votación final de los RFC abiertos, línea base LB-3 en el doc 11 e informe final de gestión de configuración cerrado (RFC-A-18).
 
 ## [0.3.0] — 2026-12-12
 
@@ -77,7 +78,8 @@ Línea base LB-2: backend completo, Docker y CI/CD de los Sprints 0 a 2 (PR #17,
   - Publicación de imágenes en GHCR en cada merge a `develop` (`b4b51b5`) y reporte de cobertura en CI (`8280ea8`).
   - Guía de despliegue con Docker (`706778e`), plan de pruebas (`7d766ab`), ADR-003 Git Flow (`d7481a1`) y retrospectiva del Sprint 0 (`a4962a4`).
 
-[Sin publicar]: https://github.com/AlbertFrank-commins/scrummate/compare/v0.3.0...develop
+[Sin publicar]: https://github.com/AlbertFrank-commins/scrummate/compare/v1.0.0...develop
+[1.0.0]: https://github.com/AlbertFrank-commins/scrummate/compare/v0.3.0...v1.0.0
 [0.3.0]: https://github.com/AlbertFrank-commins/scrummate/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/AlbertFrank-commins/scrummate/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/AlbertFrank-commins/scrummate/releases/tag/v0.1.0

@@ -2,7 +2,7 @@
 
 - **Autor:** Eliana (Módulo B)
 - **Módulos afectados:** B
-- **Estado:** En votación (se aprueba con el PR que agrega este RFC)
+- **Estado:** Integrado en `develop`; voto final en [RFC-A-18](RFC-A-18-cierre-version-1-0-0.md)
 - **Fecha del cambio:** 2026-12-11
 - **Commit:** `fix(web): corregir los defectos B-01 a B-06 de la prueba manual` (el hash queda en el PR)
 
