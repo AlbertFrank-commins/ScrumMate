@@ -30,7 +30,11 @@ test.describe('E2E-02 Proyecto y backlog', () => {
 
     // 3. Estimar cada historia desde su detalle (botones Fibonacci, RN-04)
     for (const historia of historias) {
-      await page.getByLabel(`Ver detalle de historia: ${historia.titulo}`, { exact: true }).click()
+      // Se abre con Enter: en el backlog un clic del mouse inicia el arrastre (PointerSensor sin
+      // distancia mínima) y no navega. Defecto registrado para el Módulo B (ver docs/12-log-pruebas.md).
+      const fila = page.getByLabel(`Ver detalle de historia: ${historia.titulo}`, { exact: true })
+      await fila.focus()
+      await page.keyboard.press('Enter')
       await expect(page.getByRole('heading', { name: historia.titulo })).toBeVisible()
 
       const selector = page.getByRole('group', { name: 'Puntos de historia' })
@@ -46,8 +50,7 @@ test.describe('E2E-02 Proyecto y backlog', () => {
 
     // 4. En el backlog cada historia muestra sus puntos
     for (const historia of historias) {
-      const fila = page.getByLabel(`Ver detalle de historia: ${historia.titulo}`, { exact: true })
-      await expect(fila).toContainText(historia.puntos)
+      await expect(page.getByLabel(`Ver detalle de historia: ${historia.titulo}`, { exact: true })).toContainText(historia.puntos)
     }
   })
 })
