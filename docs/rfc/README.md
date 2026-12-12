@@ -19,13 +19,16 @@ Un RFC por cada cambio que afecte al contrato de la API, a la base de datos, a l
 | [RFC-A-13](RFC-A-13-documentacion-tecnica.md) | Especificación técnica y diseño de base de datos completos | A | Integrado | `aca7984` |
 | [RFC-A-14](RFC-A-14-adr-y-plantilla-pr.md) | ADR-001, 002 y 004 y campo RFC en la plantilla de PR | A, B, C | Integrado | `7337db3` |
 | [RFC-A-15](RFC-A-15-prd-changelog-informe.md) | Borradores del PRD, historial de versiones e informe final de gestión de configuración | A, B, C | Integrado | `2debce8` |
-| [RFC-A-16](RFC-A-16-correcciones-ia-prueba-manual.md) | Correcciones de la IA de la prueba manual (A-01 estimación, A-02 avance en el chat) | A | En discusión | este PR |
-| [RFC-B-01](RFC-B-01-frontend-modulo-b.md) | Frontend completo del Módulo B | A, B, C | En votación (contrato verificado contra la API) | `ad87b66`, `9f58ef3` |
-| [RFC-B-02](RFC-B-02-correcciones-prueba-manual.md) | Correcciones del frontend encontradas en la prueba manual (B-01 a B-06) | B | En votación | `a41f558` |
-| [RFC-C-01](RFC-C-01-pruebas-e2e.md) | Pruebas E2E con Playwright (E2E-01 a E2E-06) | C | En discusión | `b11f254`, `1890067`, `ffc1d35`, `dba8531` |
-| [RFC-C-02](RFC-C-02-despliegue-kind-y-release.md) | Despliegue en kind, migraciones como Job y release automatizado | C | En discusión | `1ec89d2`, `3a1d3a3`, `69d88e6`, `a60b51e`, `4f1f5d0` |
-| [RFC-C-03](RFC-C-03-resultados-pruebas-en-ci.md) | Resultados de pruebas como artefacto y cobertura mínima en el CI | A, C | En discusión | `2405272`, `0c57909` |
-| [RFC-C-04](RFC-C-04-documentacion-modulo-c.md) | Documentación del Módulo C y actas de sprint | C | En discusión | `0e8bf71`, `6732ecb`, `c37cb65`, `d5443dd` |
+| [RFC-A-16](RFC-A-16-correcciones-ia-prueba-manual.md) | Correcciones de la IA de la prueba manual (A-01 estimación, A-02 avance en el chat) | A | Integrado · voto final en RFC-A-18 | `830eb44` |
+| [RFC-A-17](RFC-A-17-documentos-tras-integracion.md) | Documentos cerrados después de integrar los tres módulos (v0.3.0) | A, B, C | Integrado · voto final en RFC-A-18 | `87861e4` |
+| [RFC-A-18](RFC-A-18-cierre-version-1-0-0.md) | Cierre de la versión v1.0.0: acta del Sprint 4, línea base LB-3 y votación final de los RFC | A, B, C | En votación (se aprueba con el PR de `release/1.0.0`) | este PR |
+| [RFC-B-01](RFC-B-01-frontend-modulo-b.md) | Frontend completo del Módulo B | A, B, C | Integrado · voto final en RFC-A-18 | `ad87b66`, `9f58ef3` |
+| [RFC-B-02](RFC-B-02-correcciones-prueba-manual.md) | Correcciones del frontend encontradas en la prueba manual (B-01 a B-06) | B | Integrado · voto final en RFC-A-18 | `a41f558` |
+| [RFC-B-03](RFC-B-03-clic-en-el-backlog.md) | Un clic en el backlog abre la historia (defecto #27) | B, C | Integrado · voto final en RFC-A-18 | `5e67f79` |
+| [RFC-C-01](RFC-C-01-pruebas-e2e.md) | Pruebas E2E con Playwright (E2E-01 a E2E-06) | C | Integrado · voto final en RFC-A-18 | `b11f254`, `1890067`, `ffc1d35`, `dba8531` |
+| [RFC-C-02](RFC-C-02-despliegue-kind-y-release.md) | Despliegue en kind, migraciones como Job y release automatizado | C | Integrado · voto final en RFC-A-18 | `1ec89d2`, `3a1d3a3`, `69d88e6`, `a60b51e`, `4f1f5d0` |
+| [RFC-C-03](RFC-C-03-resultados-pruebas-en-ci.md) | Resultados de pruebas como artefacto y cobertura mínima en el CI | A, C | Integrado · voto final en RFC-A-18 | `2405272`, `0c57909` |
+| [RFC-C-04](RFC-C-04-documentacion-modulo-c.md) | Documentación del Módulo C y actas de sprint | C | Integrado · voto final en RFC-A-18 | `0e8bf71`, `6732ecb`, `c37cb65`, `d5443dd` |
 | [RFC-C-05](RFC-C-05-docker-compose-y-ci.md) | Docker Compose, Nginx, cobertura y publicación en GHCR | C | Aprobado (retroactivo) | PR #9 y PR #15 |
 
-**Numeración:** `RFC-<módulo>-<número>`. Los siguientes del Módulo A empiezan en RFC-A-17 y los del Módulo C en RFC-C-06.
+**Numeración:** `RFC-<módulo>-<número>`. Los siguientes del Módulo A empiezan en RFC-A-18 y los del Módulo C en RFC-C-06.

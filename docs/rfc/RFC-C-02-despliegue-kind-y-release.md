@@ -2,7 +2,7 @@
 
 - **Autor:** Ezequiel (Módulo C)
 - **Módulos afectados:** C (usa la imagen de A y de B), A (bundle de migraciones de EF Core)
-- **Estado:** En discusión (se aprueba con el PR)
+- **Estado:** Integrado en `develop`; voto final en [RFC-A-18](RFC-A-18-cierre-version-1-0-0.md)
 - **Fecha del cambio:** 2026-12-05
 - **Commits:**
   - `1ec89d2` feat(docker): crear la imagen que aplica las migraciones

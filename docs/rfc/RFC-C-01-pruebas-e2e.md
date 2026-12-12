@@ -2,7 +2,7 @@
 
 - **Autor:** Ezequiel (Módulo C)
 - **Módulos afectados:** C (prueba los flujos de A y B sin modificarlos)
-- **Estado:** En discusión (se aprueba con el PR)
+- **Estado:** Integrado en `develop`; voto final en [RFC-A-18](RFC-A-18-cierre-version-1-0-0.md)
 - **Fecha del cambio:** 2026-12-05 (E2E-01 y E2E-02) y 2026-12-10 (E2E-03 a E2E-06)
 - **Commits:** `b11f254` (E2E-01 y 02) · `1890067` (E2E-03 a 06) · `ffc1d35` y `dba8531` (correcciones tras ejecutar en CI)
 

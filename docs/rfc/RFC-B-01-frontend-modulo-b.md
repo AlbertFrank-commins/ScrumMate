@@ -2,7 +2,7 @@
 
 - **Autor:** Eliana (Módulo B)
 - **Módulos afectados:** A, B, C
-- **Estado:** En votación (se aprueba con el PR que actualiza este RFC)
+- **Estado:** Integrado en `develop`; voto final en [RFC-A-18](RFC-A-18-cierre-version-1-0-0.md)
 - **Fecha del cambio:** 2026-12-02 · **Revisado:** 2026-12-11
 - **Commits:** `ad87b66` (`feat(web): implementar el frontend completo del Módulo B`) y `9f58ef3` (`fix(web): alinear tipos y nulos con la API publicada en develop`); entraron a `develop` con el PR #12 (`a20e5fe`, v0.2.0)
 

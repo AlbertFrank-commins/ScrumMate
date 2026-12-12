@@ -2,7 +2,7 @@
 
 - **Autor:** Ezequiel (Módulo C)
 - **Módulos afectados:** C
-- **Estado:** En discusión (se aprueba con el PR)
+- **Estado:** Integrado en `develop`; voto final en [RFC-A-18](RFC-A-18-cierre-version-1-0-0.md)
 - **Fecha del cambio:** 2026-12-05 y 2026-12-10
 - **Commits:**
   - `0e8bf71` docs: agregar las actas de los sprints 1 y 2

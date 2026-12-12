@@ -75,7 +75,9 @@ Una línea base es una versión aprobada y congelada de un conjunto de elementos
 
 | Fecha | Línea base | Tag | Contenido | Aprobaron | RFC incluidas |
 | --- | --- | --- | --- | --- | --- |
-| | LB-0 Funcional | `lb-0-funcional` | | | |
-| | LB-1 Diseño | `lb-1-diseno` | | | |
-| | LB-2 Desarrollo | `v0.1.0` | | | |
-| | LB-3 Producto | `v1.0.0` | | | |
+| — | LB-0 Funcional | `lb-0-funcional` | No se etiquetó: sus documentos (PRD, historias, reglas) quedan congelados en `v1.0.0` | — | — |
+| — | LB-1 Diseño | `lb-1-diseno` | No se etiquetó: especificación, BD, navegación, UI/UX y ADR quedan congelados en `v1.0.0` | — | — |
+| 2026-12-05 | LB-2 Desarrollo | `v0.1.0` (`25ada9a`, PR #17) | Backend completo (commits 1 a 11 del Módulo A), Docker Compose y CI/CD de los Sprints 0 a 2 | PR #17 | RFC-A-01 a A-09 (retroactivos), RFC-C-05 (retroactivo) |
+| 2026-12-05 | LB-2 Desarrollo | `v0.2.0` (`ec8a8bc`, PR #18) | Frontend completo y asistente de IA | PR #18 | RFC-B-01 |
+| 2026-12-12 | LB-2 Desarrollo | `v0.3.0` (`5f146c3`, PR #30) | Integración de los tres módulos: pruebas de integración y datos demo, E2E en verde, despliegue en kind, release automatizado, correcciones de la prueba manual | PR #30 | RFC-A-10 a A-16, RFC-B-02, RFC-C-01 a C-04 |
+| 2026-12-12 | LB-3 Producto | `v1.0.0` (merge del PR de `release/1.0.0`) | Versión final: los tres módulos integrados, despliegue en kind, E2E en verde, corrección de #27 y documentación completa. Congela también los documentos de LB-0 y LB-1 | PR de `release/1.0.0` (Albert, Eliana y Ezequiel) | RFC-A-16 a A-18, RFC-B-01 a B-03, RFC-C-01 a C-04 (votación en RFC-A-18) |

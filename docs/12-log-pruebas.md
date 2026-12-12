@@ -1,6 +1,6 @@
 # Log de pruebas
 
-**Responsable:** cada módulo registra sus ejecuciones · **Creado por:** Albert (Módulo A) · **Última actualización:** 2026-12-11
+**Responsable:** cada módulo registra sus ejecuciones · **Creado por:** Albert (Módulo A) · **Última actualización:** 2026-12-12
 
 Registro de las ejecuciones de pruebas del proyecto: qué se probó, sobre qué commit, con qué resultado y dónde está la evidencia. Complementa al plan de pruebas (`docs/08-plan-pruebas.md`), que dice **qué** se debe probar; este documento dice **qué se probó y qué salió**.
 
@@ -145,7 +145,21 @@ Recorrido de todas las pantallas contra la app real levantada con `docker compos
 
 **Resultado:** 13 de 14 funciones pasan; la estimación con IA falla en el backend (A-01). Se encontraron 6 defectos menores del frontend (B-01 a B-06), ninguno bloquea la demo.
 
-**Seguimiento:** B-01 a B-06 se corrigieron y se volvieron a probar en la app el mismo día ([RFC-B-02](rfc/RFC-B-02-correcciones-prueba-manual.md)). A-01 y A-02 se corrigieron en el Módulo A ([RFC-A-16](rfc/RFC-A-16-correcciones-ia-prueba-manual.md)): plantilla `estimar.v2`, justificación por defecto y porcentaje de avance calculado en el chat. Falta repetir las dos funciones en la app con Ollama.
+**Seguimiento:** B-01 a B-06 se corrigieron y se volvieron a probar en la app el mismo día ([RFC-B-02](rfc/RFC-B-02-correcciones-prueba-manual.md)). A-01 y A-02 se corrigieron en el Módulo A ([RFC-A-16](rfc/RFC-A-16-correcciones-ia-prueba-manual.md)): plantilla `estimar.v2`, justificación por defecto y porcentaje de avance calculado en el chat. Se volvieron a probar en la app el 2026-12-12 (sección 2.2): A-01 y A-02 quedan cerrados.
+
+### 2.2 Reprueba de A-01 y A-02 en la app (2026-12-12)
+
+Repetición de las funciones del asistente que fallaban, sobre `develop` en `98019ec` (con [RFC-A-16](rfc/RFC-A-16-correcciones-ia-prueba-manual.md)), levantado con `docker compose up -d --build` y la base recreada para tener los datos demo limpios. Modelo `qwen2.5:3b` en Ollama local. Responsable: Albert (Módulo A).
+
+| # | Prueba | Usuario | Resultado esperado | Resultado |
+| --- | --- | --- | --- | --- |
+| P1 | "Sugerir estimación" en "Estimar historias con IA" | `dev@` | Puntos Fibonacci con justificación, sin error | ✅ |
+| P2 | "Sugerir estimación" en "Exportar reporte de velocidad" y en "Avisar de historias bloqueadas" | `dev@` | Igual que P1 en las dos historias | ✅ |
+| P3 | Aceptar una estimación | `dev@` | La historia queda con esos puntos | ✅ |
+| P4 | Chat: "¿Cómo va el sprint activo?" | `dev@` | Avance de 38 % (8 de 21 puntos del Sprint 2) | ✅ |
+| P5 | Generar historias con IA (regresión) | `po@` | Sugerencias con "Sugerido por IA", como antes | ✅ |
+
+**Resultado:** 5 de 5. La estimación con IA ya no responde 502 y el chat da el porcentaje calculado por el backend. Con esto, las 14 funciones de la prueba manual de la sección 2.1 funcionan. Los tiempos de respuesta no se midieron en esta repetición; los de referencia son los de la sección 2.1 (de 12 a 19 s).
 
 ## 3. Módulo C, E2E (2026-12-11)
 
@@ -160,13 +174,13 @@ Las 6 pruebas de `e2e/tests/` están implementadas ([RFC-C-01](rfc/RFC-C-01-prue
 | ID | Escenario | Resultado en E2E #18 |
 | --- | --- | --- |
 | E2E-01 | Registro, cierre de sesión, ruta protegida y contraseña incorrecta (2 pruebas) | ✅ ✅ |
-| E2E-02 | Proyecto, 3 historias y estimación 3, 5 y 8 | ✅ (abre el detalle con Enter hasta que se corrija #27) |
+| E2E-02 | Proyecto, 3 historias y estimación 3, 5 y 8 | ✅ (abría el detalle con Enter hasta que se corrigió #27 en RFC-B-03; ahora usa clic) |
 | E2E-03 | Sprint: crear, planificar, iniciar, arrastrar en el Kanban hasta Hecho y cerrar | ✅ |
 | E2E-04 | RN-01: no se inicia un segundo sprint activo | ✅ |
 | E2E-05 | Asistente IA: generar, aceptar y ver en el backlog | ⏸ se omite sin modelo; se ejecuta en local con `docker compose up -d ollama-init` |
 | E2E-06 | Permisos del Desarrollador | ✅ |
 
-Defecto encontrado: [#27](https://github.com/AlbertFrank-commins/ScrumMate/issues/27) · `ListaBacklog.tsx` usa `PointerSensor` sin `distance`, así que el clic se toma como arrastre (el Kanban ya usa `distance: 5`).
+Defecto encontrado: [#27](https://github.com/AlbertFrank-commins/ScrumMate/issues/27) · `ListaBacklog.tsx` usa `PointerSensor` sin `distance`, así que el clic se toma como arrastre (el Kanban ya usa `distance: 5`). **Corregido** en [RFC-B-03](rfc/RFC-B-03-clic-en-el-backlog.md): misma distancia en el backlog y E2E-02 vuelve a usar el clic.
 
 ## 4. Ejecuciones en CI (evidencia del pipeline)
 
@@ -203,4 +217,8 @@ Cada commit nuevo añade aquí una fila con el resultado de sus pruebas y su RFC
 | 2026-12-11 | `e5a080e` (`test(web)`) | B | [RFC-B-01](rfc/RFC-B-01-frontend-modulo-b.md) | sin cambios | Prueba manual: 13/14 funciones ✅ · 6 defectos menores (B-01 a B-06) | sin cambios | Sección 2.1 |
 | 2026-12-11 | `a41f558` (`fix(web)`) | B | [RFC-B-02](rfc/RFC-B-02-correcciones-prueba-manual.md) | sin cambios | 99 ✅ · 0 ❌ (11 nuevas) · build y lint sin errores · B-01 a B-06 verificados en la app | sin cambios | RFC-B-02 § Evidencia |
 | 2026-12-11 | `dba8531` (`test(e2e)`) | C | [RFC-C-01](rfc/RFC-C-01-pruebas-e2e.md) a [RFC-C-05](rfc/RFC-C-05-docker-compose-y-ci.md) | sin cambios | sin cambios | **6 ✅ · 0 ❌ · 1 ⏸** ([E2E #18](https://github.com/AlbertFrank-commins/ScrumMate/actions/runs/48923163698)) | Sección 3; defecto #27 para el Módulo B |
-| 2026-12-12 | _este commit_ (`fix(ia)`) | A | [RFC-A-16](rfc/RFC-A-16-correcciones-ia-prueba-manual.md) | Unit 229 ✅ (4 nuevas) · Integración 31 ✅ · 0 ❌ | 99 ✅ (código unido) | sin cambios | RFC-A-16 § Evidencia; A-01 y A-02 |
+| 2026-12-12 | `830eb44` (`fix(ia)`) | A | [RFC-A-16](rfc/RFC-A-16-correcciones-ia-prueba-manual.md) | Unit 229 ✅ (4 nuevas) · Integración 31 ✅ · 0 ❌ | 99 ✅ (código unido) | sin cambios | RFC-A-16 § Evidencia; A-01 y A-02 |
+| 2026-12-12 | `87861e4` (`docs`) | Todos | [RFC-A-17](rfc/RFC-A-17-documentos-tras-integracion.md) | Unit 229 ✅ · Integración 31 ✅ · 0 ❌ | sin cambios | sin cambios | RFC-A-17 § Evidencia; línea base `v0.3.0` |
+| 2026-12-12 | `9ed18e5` (`test(ia)`) | A | [RFC-A-16](rfc/RFC-A-16-correcciones-ia-prueba-manual.md) | sin cambios | sin cambios | sin cambios | Reprueba en la app: 5/5 ✅ (sección 2.2); A-01 y A-02 cerrados |
+| 2026-12-12 | `5e67f79` (`fix(web)`) | B | [RFC-B-03](rfc/RFC-B-03-clic-en-el-backlog.md) | sin cambios | 100 ✅ (1 nueva) · 0 ❌ · build y lint sin errores | E2E-02 pasa a usar clic (pendiente de ejecutar en Actions) | RFC-B-03 § Evidencia; cierra #27 |
+| 2026-12-12 | _este commit_ (`docs(release)`) | Todos | [RFC-A-18](rfc/RFC-A-18-cierre-version-1-0-0.md) | Unit 229 ✅ · Integración 31 ✅ · 0 ❌ | 100 ✅ · 0 ❌ · build y lint sin errores | Las corre el workflow `release` con el tag `v1.0.0` | RFC-A-18 § Evidencia; sobre `develop` en `332cfd2` |
