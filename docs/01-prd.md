@@ -1,8 +1,8 @@
 # PRD · Documento de requisitos del producto
 
-**Responsable:** Todos · **Borrador:** Albert (2026-12-11) · **Revisan:** Eliana y Ezequiel
+**Responsable:** Todos · **Borrador:** Albert (2026-12-11) · **Actualizado:** 2026-12-12, con `v0.3.0` · **Revisan:** Eliana y Ezequiel
 
-> Basado en la propuesta del proyecto entregada al docente (2026-11-21) y en lo implementado hasta `develop`. Las métricas marcadas como **Objetivo** las confirma el equipo antes de la línea base v1.0.0.
+> Basado en la propuesta del proyecto entregada al docente (2026-11-21) y en lo implementado hasta `v0.3.0`. La columna "Resultado" se toma de la prueba manual del Módulo B, las E2E del Módulo C y el CI.
 
 ## Visión
 
@@ -40,7 +40,7 @@ El detalle de las 31 historias de usuario (148 puntos, 8 épicas) está en [02-h
 | Tablero Kanban | Por hacer, En progreso, En revisión, Hecho; arrastrar y soltar; historial de cambios | Implementado |
 | Asistente IA | Generar historias desde una idea, criterios, estimación, resumen del sprint, chat del proyecto; todo se acepta antes de guardarse | Implementado |
 | Reportes | Burndown del sprint, velocidad por sprint, historias por estado | Implementado |
-| Entrega | Docker Compose en un comando, CI/CD con GitHub Actions, despliegue en Kubernetes (kind) | Compose y CI listos; despliegue en kind pendiente (Módulo C) |
+| Entrega | Docker Compose en un comando, CI/CD con GitHub Actions, despliegue en Kubernetes (kind) | Implementado: Compose, CI, despliegue en kind en cada merge a `develop` y release automatizado ([RFC-C-02](rfc/RFC-C-02-despliegue-kind-y-release.md)) |
 
 ## Fuera de alcance
 
@@ -52,12 +52,12 @@ El detalle de las 31 historias de usuario (148 puntos, 8 épicas) está en [02-h
 
 ## Métricas de éxito
 
-| Métrica | Objetivo | Cómo se mide |
-| --- | --- | --- |
-| Levantar el sistema completo | Un comando (`docker compose up`) en una PC nueva con Docker | Guía 10 seguida por alguien que no desarrolló el módulo |
-| Funcionalidades del MVP | 7 de 7 módulos funcionando en la demo | Recorrido de la demo con los usuarios demo |
-| Calidad del backend | Cobertura de líneas de Application ≥ 70 % | `verificar_cobertura.py` en CI ([RFC-A-12](rfc/RFC-A-12-cobertura-application.md)); hoy 88,9 % |
-| Pruebas | 0 pruebas fallidas en `main`; E2E-01 a E2E-06 en verde | Workflows `ci` y `e2e`, `docs/12-log-pruebas.md` |
-| Respuesta de la IA | **Objetivo:** sugerencia de historias en menos de 30 s con `qwen2.5:3b` en una laptop de 16 GB | Columna `duracion_ms` de `sugerencias_ia` durante el ensayo de la demo |
-| Control humano de la IA | 100 % de lo generado pasa por Aceptar antes de guardarse (RN-10) | Pruebas de integración de RN-10 |
-| Trazabilidad de cambios | Cada cambio a `develop` con PR, RFC y fila en el log de pruebas | Índice `docs/rfc/README.md` y sección 5 del log |
+| Métrica | Objetivo | Cómo se mide | Resultado a 2026-12-12 |
+| --- | --- | --- | --- |
+| Levantar el sistema completo | Un comando (`docker compose up`) en una PC nueva con Docker | Guía 10 seguida por alguien que no desarrolló el módulo | Cumplido: la prueba manual del Módulo B levantó todo con `docker compose up -d --build` |
+| Funcionalidades del MVP | 7 de 7 módulos funcionando en la demo | Recorrido de la demo con los usuarios demo | 13 de 14 funciones en la prueba manual; la que fallaba (estimación con IA, A-01) se corrigió en RFC-A-16 y falta repetirla en la app |
+| Calidad del backend | Cobertura de líneas de Application ≥ 70 % | `verificar_cobertura.py` en CI ([RFC-A-12](rfc/RFC-A-12-cobertura-application.md)) | Cumplido: 88,9 % con unitarias; el CI falla si baja del 70 % (RFC-C-03) |
+| Pruebas | 0 pruebas fallidas en `main`; E2E-01 a E2E-06 en verde | Workflows `ci` y `e2e`, `docs/12-log-pruebas.md` | Cumplido: backend 229 + 31, frontend 99, E2E 6 ✅ (E2E-05 de IA se omite en CI sin modelo) |
+| Respuesta de la IA | Sugerencia de historias en menos de 30 s con `qwen2.5:3b` en una laptop de 16 GB | Tiempo medido en la prueba manual y `duracion_ms` de `sugerencias_ia` | Cumplido en la prueba manual: historias 18 s, criterios 19 s, resumen 18 s, chat 12 s. El acta del Sprint 3 registra de 20 a 60 s en equipos más lentos: hay que tener el modelo descargado y caliente antes de la demo |
+| Control humano de la IA | 100 % de lo generado pasa por Aceptar antes de guardarse (RN-10) | Pruebas de integración de RN-10 | Cumplido: pruebas de integración y prueba manual (aceptar 1 de 3 historias crea solo esa) |
+| Trazabilidad de cambios | Cada cambio a `develop` con PR, RFC y fila en el log de pruebas | Índice `docs/rfc/README.md` y sección 5 del log | Cumplido desde el commit 12: 16 RFC del Módulo A, 2 del B y 5 del C |
